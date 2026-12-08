@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# misc
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+next-env.d.ts
+
+# env
+.env
+.env.*
+!.env.example
+
+# debug
+npm-debug.log*
+
+# vercel
+.vercel
+
+# local tooling output
+screenshots/
+*.zip
+
+# local notes and editor settings
+.claude/
+Deployflow.txt

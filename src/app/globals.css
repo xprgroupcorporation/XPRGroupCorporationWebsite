@@ -1,0 +1,393 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #050407;
+  --gold: #d4af5a;
+  --violet: #a85cff;
+  --lilac: #d8bfff;
+  color-scheme: dark;
+}
+
+html {
+  scroll-padding-top: 0;
+  background: var(--ink);
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--violet);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--lilac);
+  outline-offset: 3px;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Intro: lock scroll while it plays, hide it when seen or without JS */
+html.intro-lock,
+html.intro-lock body {
+  overflow: hidden;
+}
+html:not(.js) [data-intro] {
+  display: none;
+}
+
+/* Custom cursor: only hide the native one when ours is running */
+html.has-cursor,
+html.has-cursor a,
+html.has-cursor button,
+html.has-cursor [role="region"] {
+  cursor: none;
+}
+
+@layer components {
+  /* One section = one screen: same width, same padding, content centered */
+  .screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 100vh;
+    min-height: 100svh;
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: 4rem 1rem 1.75rem;
+  }
+  /* A slide whose content stretches to the full height */
+  .screen-fill {
+    justify-content: flex-start;
+  }
+
+  /* Chamfered corners, like a cut plate */
+  .btn-cut {
+    clip-path: polygon(
+      10px 0,
+      100% 0,
+      100% calc(100% - 10px),
+      calc(100% - 10px) 100%,
+      0 100%,
+      0 10px
+    );
+  }
+
+  /* Plate: flat black with a thin gold edge. No glass, no gradients. */
+  .plate {
+    background: #0b0910;
+    box-shadow: inset 0 0 0 1px rgba(212, 175, 90, 0.28);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Flip card */
+  .flip-inner {
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .flip-inner[data-flipped="true"] {
+    transform: rotateY(180deg);
+  }
+  .flip-face {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .flip-back {
+    transform: rotateY(180deg);
+  }
+
+  /* Ring emblem on tool plates turns on hover or focus */
+  .emblem-spin {
+    transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .group:hover .emblem-spin,
+  .group:focus-within .emblem-spin {
+    transform: rotate(120deg);
+  }
+  .group:hover .emblem-spin-rev,
+  .group:focus-within .emblem-spin-rev {
+    transform: rotate(-90deg);
+  }
+}
+
+/*
+ * Hero text waits for web fonts, so the swap cannot push the layout around.
+ * Without JS it shows at once. With JS it opens when fonts are ready,
+ * or after 1.6s at the latest.
+ */
+.js .hero-gate {
+  visibility: hidden;
+  animation: gate-open 0s linear 1.6s forwards;
+}
+.js.fonts-ready .hero-gate {
+  visibility: visible;
+  animation: none;
+}
+@keyframes gate-open {
+  to {
+    visibility: visible;
+  }
+}
+
+/* Reduced motion: no movement, flip becomes a quick fade */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .flip-inner,
+  .flip-inner[data-flipped="true"] {
+    transform: none;
+    transform-style: flat;
+  }
+  .flip-face {
+    backface-visibility: visible;
+  }
+  .flip-back {
+    transform: none;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .flip-inner[data-flipped="true"] .flip-back {
+    opacity: 1;
+    visibility: visible;
+  }
+  .flip-inner[data-flipped="true"] .flip-front {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .group:hover .emblem-spin,
+  .group:hover .emblem-spin-rev {
+    transform: none;
+  }
+}
+
+/* Mobile: keep it light */
+
+
+/* Short laptop screens: tighten so each section still fits */
+@media (min-width: 768px) and (max-height: 760px) {
+  .screen {
+    padding-top: 3.5rem;
+    padding-bottom: 0.75rem;
+  }
+  .screen > header {
+    margin-bottom: 1.25rem;
+  }
+}
+
+/* Wide screens: leave room for the section list on the left */
+@media (min-width: 1024px) {
+  .screen {
+    max-width: 84rem;
+    padding-inline: 9rem 3rem;
+  }
+}
+
+/* Touch screens snap section by section */
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-snap-type: y mandatory;
+  }
+  main > section {
+    scroll-snap-align: start;
+  }
+}
+
+/* No scrollbar: dragging it would stop between slides. Wheel, keys and touch still work. */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+
+/* Node map: slow rotation and a breathing core */
+.hud-spin,
+.hud-spin-rev {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: hud-turn 90s linear infinite;
+}
+.hud-spin-rev {
+  animation-duration: 60s;
+  animation-direction: reverse;
+}
+.hud-flow {
+  animation: hud-flow 0.9s linear infinite;
+}
+.core-glow {
+  animation: core-glow 2.8s ease-in-out infinite;
+}
+.core-ring {
+  animation: core-ring 2.8s ease-in-out infinite;
+}
+@keyframes hud-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hud-flow {
+  to {
+    stroke-dashoffset: -3.6;
+  }
+}
+@keyframes core-glow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes core-ring {
+  0%,
+  100% {
+    stroke-opacity: 0.2;
+  }
+  50% {
+    stroke-opacity: 0.9;
+  }
+}
+
+/* Body of a slide: takes the space under the heading */
+.screen-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Slide-in animations must never widen the page */
+main {
+  overflow-x: clip;
+}
+
+/* Home assembles as the intro lands */
+.asm {
+  transition:
+    opacity 0.55s ease var(--d, 0s),
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s);
+}
+.asm-left {
+  --from: translateX(-90px);
+  --d: 0.35s;
+}
+.asm-right {
+  --from: translateX(90px);
+  --d: 0.45s;
+}
+.asm-up {
+  --from: translateY(28px);
+  --d: 0.6s;
+}
+.asm-side {
+  --from: translateX(-40px);
+  --d: 0.65s;
+}
+html.intro-lock:not(.intro-assemble) .asm {
+  opacity: 0;
+  transform: var(--from, none);
+}
+/* The flying logo and sigil stand in until they land */
+html.intro-lock #hero-logo,
+html.intro-lock [data-travel] {
+  opacity: 0;
+}
+
+/* Product slide sigils */
+.station-turn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hud-turn 30s linear infinite;
+}
+.station-back {
+  animation-duration: 18s;
+  animation-direction: reverse;
+}
+.station-beat {
+  animation: station-beat 2.4s ease-in-out infinite;
+}
+.line-pulse {
+  animation: line-run 4s linear infinite;
+}
+.line-march {
+  animation: line-march 1.4s linear infinite;
+}
+@keyframes station-beat {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes line-run {
+  from {
+    stroke-dashoffset: 140;
+  }
+  to {
+    stroke-dashoffset: -1660;
+  }
+}
+@keyframes line-march {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+/* Light travelling along the story timeline */
+.story-light {
+  animation: story-light 3.2s linear infinite;
+}
+@keyframes story-light {
+  from {
+    left: -20%;
+  }
+  to {
+    left: 110%;
+  }
+}
+
+/* While the logo and name fly to the top left, hide the real ones */
+html[data-brand="flying"] #hero-logo,
+html[data-brand="flying"] .hero-name,
+html[data-brand="flying"] #brand-mark {
+  visibility: hidden;
+}
+/* No fade here: a fading mark would linger beside the flying copy */
+html[data-brand="flying"] #brand-mark {
+  transition: none;
+}
