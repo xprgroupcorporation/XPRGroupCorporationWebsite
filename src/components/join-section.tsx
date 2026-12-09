@@ -49,17 +49,20 @@ export function JoinSection() {
 
       <div className="screen-body">
         <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr]">
-          <m.div
-            initial={{ opacity: 0, rotateY: -25, x: -40 }}
-            whileInView={{ opacity: 1, rotateY: 0, x: 0 }}
-            viewport={{ amount: 0.4 }}
-            whileHover={{ scale: 1.02, rotate: -0.6 }}
-            transition={{ duration: 0.6 }}
-            className="mx-auto w-full max-w-xl border border-gold/40 shadow-[0_24px_70px_-24px_rgba(168,92,255,0.6)]"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/brand-ring.webp" alt={join.cardAlt} width={1050} height={600} loading="lazy" className="h-auto w-full" />
-          </m.div>
+          {/* The merged sigil comes to rest behind this card */}
+          <div id="join-card">
+            <m.div
+              initial={{ opacity: 0, rotateY: -25, x: -40 }}
+              whileInView={{ opacity: 1, rotateY: 0, x: 0 }}
+              viewport={{ amount: 0.4 }}
+              whileHover={{ scale: 1.02, rotate: -0.6 }}
+              transition={{ duration: 0.6 }}
+              className="mx-auto w-full max-w-xl border border-gold/40 shadow-[0_24px_70px_-24px_rgba(168,92,255,0.6)]"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/assets/brand-ring.webp" alt={join.cardAlt} width={1050} height={600} loading="lazy" className="h-auto w-full" />
+            </m.div>
+          </div>
 
           <div className="flex flex-col gap-4">
             {join.groups.map((g, gi) => (

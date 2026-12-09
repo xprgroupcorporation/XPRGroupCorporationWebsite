@@ -4,6 +4,7 @@ import { m, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { hero, site } from "@/content";
 import { Collectible } from "./collectible";
+import { GlowLogo } from "./logo";
 import { useCaps } from "./providers";
 import { Button } from "./ui";
 
@@ -34,16 +35,9 @@ export function Hero() {
       />
 
       <m.div style={{ y: lift, opacity: fade }} className="hero-gate flex flex-col items-center text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          id="hero-logo"
-          src="/assets/xpr-logo.webp"
-          alt={site.logoAlt}
-          width={200}
-          height={150}
-          fetchPriority="high"
-          className="h-auto w-36 sm:w-48"
-        />
+        <div id="hero-logo" className="relative aspect-[720/541] w-36 sm:w-48">
+          <GlowLogo alt={site.logoAlt} priority />
+        </div>
         <h1 id="hero-title" className="mt-10 w-[min(92vw,58rem)] text-bone">
           <span className="sr-only">
             {site.name}. {hero.words.join(", ")}.

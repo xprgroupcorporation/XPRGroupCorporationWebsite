@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="594" viewBox="0 0 420 594" fill="none">
+<rect width="420" height="594" fill="#0b0910"/>
+<path d="M18 18H402V576H18Z" stroke="#d4af5a" stroke-width="1.5"/>
+<path d="M26 26H394V568H26Z" stroke="#d4af5a" stroke-opacity="0.4"/>
+<path d="M210 52L240 82L210 112L180 82Z" stroke="#d4af5a" stroke-width="2"/>
+<path d="M210 66L226 82L210 98L194 82Z" fill="#a85cff"/>
+<text x="210" y="178" fill="#f0d58a" font-family="Georgia, serif" font-size="42" text-anchor="middle">Music License</text>
+<text x="210" y="212" fill="#f4f0fa" font-family="Georgia, serif" font-size="17" text-anchor="middle">XPR Studio</text>
+<path d="M110 236H310" stroke="#a85cff" stroke-width="1.5"/>
+<path d="M40 280H380" stroke="#d8bfff" stroke-opacity="0.35" stroke-width="3"/><path d="M40 304H362" stroke="#d8bfff" stroke-opacity="0.35" stroke-width="3"/><path d="M40 328H376" stroke="#d8bfff" stroke-opacity="0.35" stroke-width="3"/><path d="M40 352H300" stroke="#d8bfff" stroke-opacity="0.35" stroke-width="3"/><path d="M40 390H380" stroke="#d8bfff" stroke-opacity="0.35" stroke-width="3"/><path d="M40 414H354" stroke="#d8bfff" stroke-opacity="0.35" stroke-width="3"/><path d="M40 438H322" stroke="#d8bfff" stroke-opacity="0.35" stroke-width="3"/>
+<circle cx="320" cy="500" r="36" stroke="#d4af5a" stroke-width="1.5"/>
+<circle cx="320" cy="500" r="27" stroke="#a85cff" stroke-dasharray="4 5"/>
+<path d="M320 484L336 500L320 516L304 500Z" stroke="#f0d58a"/>
+<text x="40" y="528" fill="#9a95a8" font-family="Georgia, serif" font-size="15">Version 1.7</text>
+<text x="40" y="550" fill="#9a95a8" font-family="Georgia, serif" font-size="13">XPR Group Corporation</text>
+</svg>

@@ -162,19 +162,30 @@ export function FormulaSvg({
         </>
       ) : (
         <>
-          <g className="origin-center animate-spin-rev [transform-box:fill-box]">
-            <path d={G.ticks} stroke={COL.mute} strokeOpacity={0.55} strokeWidth={1.2} />
+          {/* sig-* layers open apart while the travelling sigil is in flight */}
+          <g className="sig-layer sig-rim">
+            <g className="origin-center animate-spin-rev [transform-box:fill-box]">
+              <path d={G.ticks} stroke={COL.mute} strokeOpacity={0.55} strokeWidth={1.2} />
+            </g>
+            <path d={G.ring} stroke={COL.white} strokeOpacity={0.35} strokeWidth={1.2} />
           </g>
-          <path d={G.ring} stroke={COL.white} strokeOpacity={0.35} strokeWidth={1.2} />
           <path d={G.axes} stroke={COL.gold} strokeOpacity={0.4} strokeWidth={1} />
-          <path d={G.dOuter} stroke={COL.gold} strokeOpacity={0.8} strokeWidth={1.4} />
-          <path d={G.dMid} stroke={COL.violet} strokeWidth={1.6} />
-          <path d={G.dInner} stroke={COL.lilac} strokeOpacity={0.9} strokeWidth={1.6} />
-          <g className="origin-center animate-spin-slow [transform-box:fill-box]">
-            <path d={G.lotusRing} stroke={COL.gold} strokeOpacity={0.7} strokeWidth={1.2} />
-            <path d={G.lotus} stroke={COL.goldHi} strokeOpacity={0.9} strokeWidth={1.2} />
+          <g className="sig-layer sig-outer">
+            <path d={G.dOuter} stroke={COL.gold} strokeOpacity={0.8} strokeWidth={1.4} />
           </g>
-          <path d={G.nodes} fill={COL.white} fillOpacity={0.9} />
+          <g className="sig-layer sig-mid">
+            <path d={G.dMid} stroke={COL.violet} strokeWidth={1.6} />
+          </g>
+          <g className="sig-layer sig-inner">
+            <path d={G.dInner} stroke={COL.lilac} strokeOpacity={0.9} strokeWidth={1.6} />
+            <path d={G.nodes} fill={COL.white} fillOpacity={0.9} />
+          </g>
+          <g className="sig-layer sig-lotus">
+            <g className="origin-center animate-spin-slow [transform-box:fill-box]">
+              <path d={G.lotusRing} stroke={COL.gold} strokeOpacity={0.7} strokeWidth={1.2} />
+              <path d={G.lotus} stroke={COL.goldHi} strokeOpacity={0.9} strokeWidth={1.2} />
+            </g>
+          </g>
         </>
       )}
 

@@ -368,6 +368,28 @@ html.intro-lock [data-travel] {
   }
 }
 
+/* LockOn holds the Products slide empty while the sight takes aim, then fades it in */
+#tools > * {
+  transition: opacity 0.5s ease;
+}
+html[data-lock] #tools > * {
+  opacity: 0;
+  transition: none;
+}
+/* The node map's sigil has lifted off, so it is not drawn twice */
+html[data-lock] #make-map {
+  opacity: 0;
+}
+.link-draw {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.25s;
+}
+html[data-lock] .link-draw {
+  transform: scaleX(0);
+  transition: none;
+}
+
 /* Light travelling along the story timeline */
 .story-light {
   animation: story-light 3.2s linear infinite;
@@ -390,4 +412,102 @@ html[data-brand="flying"] #brand-mark {
 /* No fade here: a fading mark would linger beside the flying copy */
 html[data-brand="flying"] #brand-mark {
   transition: none;
+}
+
+/* Travelling sigil: --burst (0 to 1) pulls its layers apart mid-flight */
+.sig-layer {
+  transform-box: view-box;
+  transform-origin: 300px 300px;
+}
+.sig-rim {
+  transform: scale(calc(1 + var(--burst, 0) * 0.28)) rotate(calc(var(--burst, 0) * -60deg));
+}
+.sig-lotus {
+  transform: scale(calc(1 + var(--burst, 0) * 0.5)) rotate(calc(var(--burst, 0) * 90deg));
+}
+.sig-outer {
+  transform: scale(calc(1 + var(--burst, 0) * 0.12)) rotate(calc(var(--burst, 0) * 45deg));
+}
+.sig-mid {
+  transform: scale(calc(1 - var(--burst, 0) * 0.18)) rotate(calc(var(--burst, 0) * -90deg));
+}
+.sig-inner {
+  transform: scale(calc(1 - var(--burst, 0) * 0.45)) rotate(calc(var(--burst, 0) * 135deg));
+}
+
+/* Products: an exploded plate stack, floating */
+.stack {
+  transform-style: preserve-3d;
+  transform: rotateX(58deg) rotateZ(45deg);
+}
+/* Undoes the stack's tilt (reverse order) so the picture looks straight at the visitor.
+   --up goes from 0 (lying flat like the other plates) to 1 (standing). */
+.stack-face {
+  transform: rotateZ(calc(var(--up, 1) * -45deg)) rotateX(calc(var(--up, 1) * -58deg));
+}
+.stack-float {
+  animation: stack-float 5s ease-in-out infinite;
+}
+@keyframes stack-float {
+  50% {
+    translate: 0 0 14px;
+  }
+}
+.deck-timer {
+  animation: deck-timer linear forwards;
+}
+@keyframes deck-timer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-float {
+    animation: none;
+  }
+}
+
+/* A product picture that can be opened: breathing glow, passing light, bobbing label */
+.look {
+  animation: look-glow 1.8s ease-in-out infinite;
+}
+.look-shine {
+  left: -40%;
+  animation: look-shine 2.8s ease-in-out infinite;
+}
+.look-tag {
+  translate: -50% -50%;
+  animation: look-tag 1.4s ease-in-out infinite;
+}
+@keyframes look-glow {
+  0%, 100% { box-shadow: 0 0 14px rgba(240, 213, 138, 0.45), 0 0 34px rgba(168, 92, 255, 0.45); }
+  50% { box-shadow: 0 0 28px rgba(240, 213, 138, 0.9), 0 0 66px rgba(168, 92, 255, 0.85); }
+}
+@keyframes look-shine {
+  0%, 40% { left: -40%; }
+  80%, 100% { left: 130%; }
+}
+@keyframes look-tag {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+/* Music preview bars while a track plays */
+.wave-bar {
+  animation: wave-bar 0.7s ease-in-out infinite alternate;
+}
+@keyframes wave-bar {
+  to { transform: scaleY(0.4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .look, .look-shine, .look-tag, .wave-bar { animation: none; }
+}
+
+/* Once the two sigils leave Products, MergeSigil draws them instead */
+html[data-merge] #tools .line-sigil {
+  opacity: 0;
 }

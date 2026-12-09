@@ -29,3 +29,9 @@ screenshots/
 # local notes and editor settings
 .claude/
 Deployflow.txt
+
+# text drafts, local only
+drafts/
+
+# notes for Claude, local only
+CLAUDE.md

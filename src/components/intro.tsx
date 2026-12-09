@@ -4,6 +4,7 @@ import { m } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { intro } from "@/content";
 import { FormulaSvg } from "./formula";
+import { GlowLogo } from "./logo";
 import { useCaps } from "./providers";
 
 const PLAY_MS = 2000; // when the sigil and logo start flying home
@@ -27,7 +28,7 @@ export function Intro() {
   const [lit, setLit] = useState(0);
   const [flight, setFlight] = useState({ x: 0, y: 0, scale: 1, sigil: 1 });
   const sigilBox = useRef<HTMLDivElement>(null);
-  const flyer = useRef<HTMLImageElement>(null);
+  const flyer = useRef<HTMLDivElement>(null);
   const left = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const skipRef = useRef<HTMLButtonElement>(null);
@@ -146,19 +147,17 @@ export function Intro() {
 
           {/* The logo is its own layer so it can travel to the hero */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <m.img
+            <m.div
               ref={flyer}
-              src="/assets/xpr-logo.webp"
-              alt=""
-              width={200}
-              height={150}
               initial={{ opacity: 0, scale: 0.7, x: 0, y: 0 }}
               animate={leaving ? { opacity: 1, scale: flight.scale, x: flight.x, y: flight.y } : { opacity: 1, scale: 1, x: 0, y: 0 }}
               transition={
                 leaving ? { duration: FLY_MS / 1000, ease: FLY } : { delay: 1.2, duration: 0.45, ease: "easeOut" }
               }
-              className="h-auto w-[min(17vw,12vh)] min-w-20"
-            />
+              className="relative aspect-[720/541] w-[min(17vw,12vh)] min-w-20"
+            >
+              <GlowLogo />
+            </m.div>
           </div>
 
           <div aria-hidden="true" className={`absolute inset-x-0 bottom-0 h-0.5 bg-line transition-opacity ${leaving ? "opacity-0" : ""}`}>
@@ -174,8 +173,9 @@ export function Intro() {
         <div aria-hidden={status !== "fade"} className="flex flex-col items-center gap-6 px-4">
           {status === "fade" ? (
             <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} className="flex flex-col items-center gap-6">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/xpr-logo.webp" alt="" width={240} height={180} className="h-auto w-48 sm:w-60" />
+              <div className="relative aspect-[720/541] w-48 sm:w-60">
+                <GlowLogo />
+              </div>
             </m.div>
           ) : null}
         </div>

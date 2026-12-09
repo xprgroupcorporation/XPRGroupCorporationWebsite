@@ -81,20 +81,67 @@ export function Deck() {
       waitQuiet = true;
     };
 
+    // Tab stays on the slide in view (plus the fixed menu), so it never scrolls the page.
+    const tabWithinSlide = (back: boolean) => {
+      const current = slides().filter((s) => s.offsetTop <= window.scrollY + window.innerHeight / 2).pop();
+      const reachable = Array.from(
+        document.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]'),
+      ).filter((el) => {
+        const slide = el.closest("main > section");
+        return (
+          el.tabIndex >= 0 &&
+          (!slide || slide === current) &&
+          el.getClientRects().length > 0 &&
+          getComputedStyle(el).visibility !== "hidden"
+        );
+      });
+      if (!reachable.length) return;
+      const at = reachable.indexOf(document.activeElement as HTMLElement);
+      const next = at < 0 ? (back ? reachable.length - 1 : 0) : (at + (back ? -1 : 1) + reachable.length) % reachable.length;
+      reachable[next].focus({ preventScroll: true });
+    };
+
+    // Only the up and down arrows move between slides.
     const onKey = (e: KeyboardEvent) => {
       if (blocked() || e.altKey || e.ctrlKey || e.metaKey) return;
       const tag = (e.target as Element).tagName;
-      if (e.key === " " && (tag === "BUTTON" || tag === "A")) return;
-      const down = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey);
-      const up = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
-      if (down || up) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
         e.preventDefault();
-        if (!moving) turn(down ? 1 : -1);
-      } else if (e.key === "Home" || e.key === "End") {
+        if (!moving) turn(e.key === "ArrowDown" ? 1 : -1);
+      } else if (e.key === "Tab") {
         e.preventDefault();
-        glide(e.key === "Home" ? 0 : maxY());
+        tabWithinSlide(e.shiftKey);
+      } else if (["PageDown", "PageUp", "Home", "End"].includes(e.key)) {
+        e.preventDefault();
+      } else if (e.key === " " && tag !== "BUTTON" && tag !== "A") {
+        e.preventDefault(); // Space still presses a focused button
       }
     };
+
+    // Auto-snap: full screen or resizing changes the slide height, so go back to the same slide.
+    let slide = 0;
+    let resizing = false;
+    let settle: ReturnType<typeof setTimeout>;
+    const remember = () => {
+      if (resizing) return;
+      slides().forEach((s, k) => {
+        if (s.offsetTop <= window.scrollY + window.innerHeight / 2) slide = k;
+      });
+    };
+    const onResize = () => {
+      resizing = true;
+      cancelAnimationFrame(raf);
+      moving = false;
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        const el = slides()[slide];
+        if (el) window.scrollTo(0, Math.min(el.offsetTop, maxY()));
+        resizing = false;
+      }, 200);
+    };
+    remember();
+    window.addEventListener("scroll", remember, { passive: true });
+    window.addEventListener("resize", onResize);
 
     // In-page links use the same glide.
     const onClick = (e: MouseEvent) => {
@@ -113,6 +160,9 @@ export function Deck() {
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(quiet);
+      clearTimeout(settle);
+      window.removeEventListener("scroll", remember);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onClick);

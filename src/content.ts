@@ -16,6 +16,8 @@ export const links = {
   roblox: "https://www.roblox.com/communities/462498361/XPR-Studio-New",
   masFramework: "https://github.com/xprgroupcorporation/MASFramework",
   snapCursorX: "https://github.com/xprgroupcorporation/SnapCursorX",
+  xcsl: "https://github.com/xprgroupcorporation/XCSL",
+  musicLicense: "https://canva.link/kklsg1jpgoz7mzf",
 } as const;
 
 export const site = {
@@ -32,6 +34,7 @@ export const site = {
 
 export const nav = [
   { label: "Home", href: "#top" },
+  { label: "About us", href: "#about" },
   { label: "What we make", href: "#make" },
   { label: "Products", href: "#tools" },
   { label: "Our story", href: "#story" },
@@ -70,7 +73,7 @@ export const hero = {
   mod: { id: "MOD-00", name: "Core", status: "Online", version: "v1.0" } satisfies Mod,
   headline: ["We build tools", "and games for", "Roblox creators."],
   words: ["Exotic", "Passionate", "Revolutionize"],
-  cta: { label: "Explore XPR", href: "#make" },
+  cta: { label: "Explore XPR", href: "#about" },
   sub: "XPR is an early startup from Thailand making dev tools, plugins and games.",
   ctaPrimary: { label: "Explore Tools", href: "#tools" },
   ctaSecondary: { label: "Join Discord", href: links.discord },
@@ -83,9 +86,9 @@ export const hero = {
 
 export const make = {
   label: "What we make",
-  sub: "Four segments that operate as one system.",
+  sub: "XPR works in four segments. Two are active today.",
   mod: { id: "MOD-01", name: "What we make", status: "Online", version: "v1.0" } satisfies Mod,
-  title: "One group. Many builds.",
+  title: "One group, many builds.",
   brief: {
     what: "The map of everything XPR builds.",
     who: "Creators who want tools, media and community.",
@@ -101,8 +104,8 @@ export const make = {
       symbol: "αD",
       full: "Alpha Digital",
       status: "Active",
-      headline: "Digital innovation",
-      text: "Builds digital products, services and new ideas.",
+      headline: "Digital products",
+      text: "Makes our digital products and services.",
       areas: ["Games", "Software", "Technology", "Creative media"],
     },
     {
@@ -112,8 +115,8 @@ export const make = {
       symbol: "βM",
       full: "Beta Management",
       status: "Active",
-      headline: "People and growth",
-      text: "Grows our people. Teaches others through camps and courses.",
+      headline: "People and learning",
+      text: "Looks after our team and teaches others through camps and courses.",
       areas: ["People development", "Camps and courses", "Internal operations", "Partner network"],
     },
     {
@@ -143,22 +146,39 @@ export const make = {
 
 export type Tool = {
   id: string;
-  category: "tools" | "apps" | "games" | "camp";
+  category: "tools" | "games" | "music" | "license" | "camp";
   plate: string;
   name: string;
   tagline: string;
   benefit: string;
   problem: string;
   features: string[];
+  /** Extra pictures and text, opened by pressing the product picture. */
+  details?: {
+    about: string;
+    points: { title: string; text: string }[];
+    note?: string;
+    gallery: { src: string; caption: string; /** Draws a diagram in code instead of a picture. */ diagram?: "mas-flow" }[];
+  };
   versions: { label: string; value: string }[];
   status: string;
   button: { label: string; href: string };
   locked?: boolean;
 };
 
+/** `video` is the YouTube video whose thumbnail is used as the cover. */
+export const albums = [
+  // The first album is the featured one. For each preview, put the cut audio file
+  // in public/audio/ and write its path in `preview` (for example "/audio/nh2.mp3").
+  { id: "newhope2", name: "New Hope OST #2", series: "Project: New Hope.", tracks: "1 track", list: "PLrA1Jetz_rNpqVpuqnbi2orLU4jQnxpPl", video: "GN2IxcfEP6o", track: "6.1.12.12.5.14\\\\Blätter⇒満月", preview: "" },
+  { id: "newhope1", name: "New Hope OST #1", series: "Project: New Hope.", tracks: "6 tracks", list: "PLrA1Jetz_rNo3qNYTpjNtBJEulelgLoPQ", video: "GwGIh9cXPiA", track: "行く~Jägǝи'из/нölłe", preview: "" },
+  { id: "epicx", name: "Epic World Extra", series: "[RPG] Epic World soundtrack.", tracks: "2 extra tracks", list: "PLrA1Jetz_rNqsFYjzkRWr_IwqMH6zBJuw", video: "qaJ7Gxg1NtA", track: "CUЯVED//F@TΣ ᐸAltVerᐳ", preview: "" },
+  { id: "epic1", name: "Epic World OST #1", series: "[RPG] Epic World soundtrack.", tracks: "6 tracks", list: "PLrA1Jetz_rNrp4CgW72RcHf7bkhe9t-DS", video: "eo5fNqm8Gkw", track: "ɓₑყσɳd//тнє'DαякηƏss", preview: "" },
+];
+
 export const tools = {
   label: "Products",
-  sub: "Tools, apps, games and camps.",
+  sub: "Digital products, games, music, licenses and camps.",
   mod: { id: "MOD-02", name: "Tools", status: "Online", version: "v1.0" } satisfies Mod,
   title: "Our products.",
   brief: {
@@ -168,9 +188,10 @@ export const tools = {
   } satisfies Brief,
   filters: [
     { id: "all", label: "All" },
-    { id: "tools", label: "Tools" },
-    { id: "apps", label: "Apps" },
+    { id: "tools", label: "Digital Product" },
     { id: "games", label: "Games" },
+    { id: "music", label: "Music" },
+    { id: "license", label: "License" },
     { id: "camp", label: "Learning Camp" },
   ],
   flipHint: "Select a plate to read its specs.",
@@ -183,60 +204,170 @@ export const tools = {
       plate: "Plate A",
       name: "MAS Framework",
       tagline: "Modular Architecture Standard.",
-      benefit: "Build systems, not spaghetti. For scalable Roblox games.",
+      benefit: "A framework that keeps big Roblox games organized.",
       problem: "Roblox projects get messy as they grow.",
-      features: ["Roblox dev framework", "Studio plugin included", "Modular by design"],
+      features: ["COP & OOP hybrid", "Modular design", "Services", "Multi-place sync", "Extensible"],
       versions: [
         { label: "Framework", value: "v2.0.0" },
         { label: "Plugin", value: "v0.9.0L" },
       ],
       status: "Test Release",
       button: { label: "GitHub", href: links.masFramework },
+      details: {
+        about:
+          "MAS stands for Modular Architecture Standard. It is a framework for building Roblox games in an organized way, with tools and basic systems included. It gives you a good foundation to grow from, for projects small and large. AOT: New Hope V3 and Shattered Memories are both built on it.",
+        points: [
+          { title: "COP & OOP hybrid", text: "MAS mixes component-oriented programming (COP) and object-oriented programming (OOP). Build features from parts that fit together, and use classes where they make the code clearer." },
+          { title: "Modular design", text: "A clear structure that is easy to build on and extend. Code is split into small modules, each with one job." },
+          { title: "Services", text: "The basic systems are already built and ready to use." },
+          { title: "Multi-place sync", text: "Keep systems in sync across places and update them from one point." },
+          { title: "Extensible", text: "Add features and add-ons flexibly as your game grows." },
+          { title: "Studio plugin", text: "MAS Framework Tool Lite is a Roblox Studio plugin that checks your project, adds templates and exports it." },
+        ],
+        gallery: [
+          { src: "/assets/mas-logo.webp", caption: "MAS Framework logo" },
+          { src: "/assets/mas/plugin.webp", caption: "MAS Framework Tool Lite, the Studio plugin" },
+          { src: "", caption: "How MAS starts a game", diagram: "mas-flow" },
+          { src: "/assets/shattered/codebase.webp", caption: "Code structure in Shattered Memories" },
+        ],
+      },
     },
     {
       id: "snap",
-      category: "apps",
+      category: "tools",
       plate: "Plate B",
       name: "SnapCursorX",
-      tagline: "The Cursor Workflow Engine.",
-      benefit: "Visual cursor workflows for Windows 10 and 11. No code.",
-      problem: "Basic auto clickers stop at clicking.",
-      features: [
-        "No-code visual workflows",
-        "Goes beyond basic auto clickers",
-        "Built for repeatable tasks",
-      ],
+      tagline: "A Cursor Workflow Engine.",
+      benefit: "Build mouse and keyboard workflows in a visual window. No scripting.",
+      problem: "",
+      features: ["Single Mode", "Simple auto-clicker", "Sandbox Mode"],
       versions: [{ label: "Version", value: "v0.9.2+ SE" }],
       status: "Pre-release",
       button: { label: "GitHub", href: links.snapCursorX },
+      details: {
+        about:
+          "A Windows desktop app for building and managing workflows that control the mouse and keyboard. It cuts down repetitive work and repeated actions in games, and you don't write any script. It was our first step into software outside Roblox, and our first program shared on GitHub.",
+        points: [
+          { title: "Single Mode", text: "A simple auto-clicker for quick jobs." },
+          { title: "Sandbox Mode", text: "Build a workflow in an editor, step by step." },
+          { title: "Flexible config", text: "Adjust each setting the way you want." },
+          { title: "Load and save", text: "Save a workflow and load it again later." },
+        ],
+        note: "For Windows 10 and 11.",
+        gallery: [
+          { src: "/assets/snapcursorx/menu.webp", caption: "Home" },
+          { src: "/assets/snapcursorx/setup.webp", caption: "New setup: Single Mode or Sandbox Mode" },
+          { src: "/assets/snapcursorx/single.webp", caption: "Single Mode: timing and execute modes" },
+          { src: "/assets/snapcursorx/sandbox.webp", caption: "Sandbox Mode: markers in the editor" },
+          { src: "/assets/snapcursorx/settings.webp", caption: "Settings and keybinds" },
+        ],
+      },
     },
     {
-      id: "soon",
-      category: "tools",
-      plate: "Plate C",
-      name: "Sealed",
-      tagline: "Something new is coming.",
-      benefit: "Something new is coming.",
-      problem: "Classified.",
-      features: [],
-      versions: [],
-      status: "Sealed",
-      button: { label: "Get notified (Discord)", href: links.discord },
-      locked: true,
+      id: "nhgame",
+      category: "games",
+      plate: "Game",
+      name: "AOT: New Hope V3",
+      tagline: "Action RPG on Roblox.",
+      benefit: "Swing on grappling gear and take down giants with your team.",
+      problem: "",
+      features: ["Physics-based grappling", "Gear you can build", "Built on MAS Framework"],
+      versions: [{ label: "Alpha", value: "v3.4.0" }],
+      status: "Open Alpha",
+      button: { label: "Play on Roblox", href: "https://www.roblox.com/games/126459694544898/AOT-New-Hope-V3" },
+      details: {
+        about:
+          "Our Roblox game, rebuilt as V3. V1 passed 1,000,000 visits and had a community that ran its own events. Work stopped when the account behind it was hacked. V3 keeps what made V1 fun, with better systems and a bigger world.",
+        points: [
+          { title: "MDME grappling", text: "Multi-Directional Maneuver Equipment (MDME) fires hooks and swings you through the air. The game simulates momentum, torque, tension and drag, so you can control each swing." },
+          { title: "Gear building", text: "Each part has its own stats and traits, and some are used differently. Collect and upgrade parts, then build a set that suits how you play." },
+          { title: "Modes", text: "Freedom Mode is an open world with quests and missions. Adventure Mode is coming soon." },
+          { title: "Now in Alpha", text: "We are working on gear, new maps, and the world and story of Thalverra Island." },
+        ],
+        note: "Inspired by Attack on Titan. A fan-made game, not affiliated with or endorsed by Kodansha.",
+        gallery: [
+          { src: "/assets/newhope/cover.webp", caption: "Key art from V1" },
+          { src: "/assets/newhope/v3-combat.webp", caption: "V3: combat" },
+          { src: "/assets/newhope/v3-grapple.webp", caption: "V3: grappling in the rain" },
+          { src: "/assets/newhope/v3-town.webp", caption: "V3: town" },
+          { src: "/assets/newhope/v3-camp.webp", caption: "V3: camp" },
+          { src: "/assets/newhope/v3-inventory.webp", caption: "V3: inventory" },
+          { src: "/assets/newhope/v1-flight.webp", caption: "V1: flying along the wall" },
+          { src: "/assets/newhope/v1-gathering.webp", caption: "V1: community gathering" },
+          { src: "/assets/newhope/v1-event.webp", caption: "V1: community event" },
+          { src: "/assets/newhope/v1-stats.webp", caption: "V1: Roblox page numbers" },
+        ],
+      },
     },
-    ...[1, 2].map((n) => ({
-      id: `game${n}`,
-      category: "games" as const,
-      plate: `Game ${n}`,
-      name: `Untitled Game 0${n}`,
-      tagline: "Coming soon.",
-      benefit: "A new game is on the way.",
+    {
+      id: "shattered",
+      category: "games",
+      plate: "Game",
+      name: "Shattered Memories",
+      tagline: "Horror puzzle, point and click.",
+      benefit: "Wake in an abandoned school with a light you don't remember picking up.",
+      problem: "",
+      features: ["Dark 3D in black and white", "Choices change the ending", "Built on MAS Framework"],
+      versions: [],
+      status: "Demo",
+      button: { label: "Play the demo", href: "https://www.roblox.com/games/116698135406805/Shattered-Memory" },
+      details: {
+        about:
+          "A horror puzzle game set in a ruined school. You read notes in your own handwriting and work out what you chose to forget.",
+        points: [
+          { title: "Point and click", text: "Click markers on the floor to walk, aim your flashlight with the mouse, and pick up what you need to get further." },
+          { title: "Something is watching", text: "Keep your light on it, or get away and hide." },
+          { title: "Your choices", text: "What you answer, open and remember changes how the chapter ends." },
+          { title: "The demo", text: "Memory 1, the first chapter." },
+        ],
+        note: "Flashing lights and loud sounds. A new version is in progress.",
+        gallery: [
+          { src: "/assets/shattered/cover.webp", caption: "Gameplay demo title" },
+          { src: "/assets/shattered/menu.webp", caption: "Main menu" },
+          { src: "/assets/shattered/codebase.webp", caption: "Code structure on MAS Framework" },
+        ],
+      },
+    },
+    // Albums from the XPR Studio YouTube channel.
+    ...albums.map((a) => ({
+      id: a.id,
+      category: "music" as const,
+      plate: "Album",
+      name: a.name,
+      tagline: a.series,
+      benefit: `${a.tracks} on the XPR Studio YouTube channel.`,
       problem: "",
       features: [],
       versions: [],
-      status: "Placeholder",
-      button: { label: "Follow on Discord", href: links.discord },
+      status: a.id === albums[0].id ? "Featured album" : "Album",
+      button: { label: "Play on YouTube", href: `https://www.youtube.com/playlist?list=${a.list}` },
     })),
+    {
+      id: "xcsl",
+      category: "license",
+      plate: "License",
+      name: "XCSL",
+      tagline: "XPR Community Source License.",
+      benefit: "You can study, change and share the code. The creator decides on commercial use.",
+      problem: "",
+      features: ["Source available", "Attribution required", "Not OSI open source"],
+      versions: [{ label: "Version", value: "1.1" }],
+      status: "Source license",
+      button: { label: "GitHub", href: links.xcsl },
+    },
+    {
+      id: "musiclicense",
+      category: "license",
+      plate: "License",
+      name: "Music License",
+      tagline: "Free music for your videos.",
+      benefit: "Use it in your videos and keep what you earn. Please credit us and keep it friendly.",
+      problem: "",
+      features: ["Free with credit", "Monetizing welcome", "Please don't re-upload"],
+      versions: [{ label: "Version", value: "1.7" }],
+      status: "Music license",
+      button: { label: "Read license", href: links.musicLicense },
+    },
     // Keep Learning Camp last.
     {
       id: "camp",
@@ -244,7 +375,7 @@ export const tools = {
       plate: "Camp",
       name: "Learning Camp",
       tagline: "Short camps and courses.",
-      benefit: "Short camps and courses from Nest Camp.",
+      benefit: "Nest Camp will share the details here and on Discord.",
       problem: "",
       features: [],
       versions: [],
@@ -266,26 +397,33 @@ export const campEvent = {
   stage: 1,
 };
 
-export const story = {
-  label: "Why XPR",
+/** XPR Group is the goal (our vision); the branches carry out the mission today. */
+export const about = {
+  label: "Who we are",
+  title: "About us.",
+  sub: "Where we are headed, and how we get there.",
+  goal: {
+    label: "Our vision and goal",
+    name: "XPR Group Corporation™",
+    text: "Think differently, give it everything, and build something better than before.",
+  },
+  todayLabel: "Today · our mission, through two branches",
   branches: [
-    {
-      id: "studio",
-      name: "XPR Studio™",
-      segment: "Alpha",
-      text: "Where we build, experiment and share our technology.",
-      tags: ["Software", "Games", "Plugins and tools", "Creative media"],
-      logo: "/assets/studio-mark.webp",
-    },
-    {
-      id: "nest",
-      name: "Nest Camp",
-      segment: "Beta",
-      text: "Short camps and courses that share what we learn.",
-      tags: ["Learning", "Community", "Collaboration"],
-      logo: "/assets/mark-gear.webp",
-    },
+    { id: "studio", segment: "αD", name: "XPR Studio™", text: "Makes games, tools, music and other digital products.", logo: "/assets/studio-mark.webp" },
+    { id: "nest", segment: "βM", name: "Nest Camp", text: "Grows people through camps, courses and networks.", logo: "/assets/mark-gear.webp" },
   ],
+  profileTitle: "Company profile",
+  profile: [
+    { label: "Started", value: "2024" },
+    { label: "Based in", value: "Thailand" },
+    { label: "Stage", value: "Early startup, not yet registered" },
+    { label: "Now", value: "Building products, marketing, repositioning and starting research" },
+    { label: "Contact", value: "xprgroupcorporation@gmail.com" },
+  ],
+} as const;
+
+export const story = {
+  label: "Our journey",
   sub: "An early startup from Thailand. Not yet a registered company.",
   mod: { id: "MOD-04", name: "Story", status: "Running", version: "v1.0" } satisfies Mod,
   title: "Our story.",
@@ -296,14 +434,15 @@ export const story = {
   } satisfies Brief,
   drag: "Drag sideways to move through the timeline.",
   steps: [
-    { year: "2019", title: "A small group of gamers", text: "Building things in Roblox." },
-    { year: "2024", title: "Team reform", text: "We started to lock in." },
-    { year: "Now", title: "Getting established", text: "Early startup, taking flight toward the future." },
+    { year: "2019", title: "XD Play Roblox", text: "A Roblox group for gamers." },
+    { year: "2022", title: "XPR Studio", text: "Renamed when New Hope began." },
+    { year: "2024", title: "XPR Group Corporation™", text: "We regrouped and locked in." },
+    { year: "Now", title: "Starting research", text: "Wings open. Flight to something better." },
   ],
   values: [
-    { name: "Exotic", focus: "Thinking", text: "Creativity and unique ideas." },
-    { name: "Passionate", focus: "Execution", text: "Dedicated work and processes." },
-    { name: "Revolutionize", focus: "Creations", text: "Innovative and impactful outcomes." },
+    { name: "Exotic", focus: "Thinking", text: "Ideas that look and feel different." },
+    { name: "Passionate", focus: "Execution", text: "Careful work, carried through to the end." },
+    { name: "Revolutionize", focus: "Creations", text: "New things that people can use." },
   ],
   endLine: "Small team. Big plans.",
 };
@@ -356,7 +495,7 @@ export const game = {
   egg: {
     kicker: "Formula complete",
     title: "All 3 found.",
-    text: "The formula is whole. Your reward is ready.",
+    text: "You found the whole formula, so your reward is ready.",
     cta: "Claim reward",
     close: "Close",
     reset: "Reset hunt",

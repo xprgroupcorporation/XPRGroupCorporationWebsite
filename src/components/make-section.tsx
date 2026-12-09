@@ -3,6 +3,7 @@
 import { m } from "framer-motion";
 import { useState } from "react";
 import { make, site } from "@/content";
+import { GlowLogo } from "./logo";
 import { MapHud } from "./map-hud";
 import { SectionHead } from "./ui";
 
@@ -194,7 +195,7 @@ function SegmentPanel({ node, onPick }: { node: (typeof make.nodes)[number]; onP
 }
 
 /** The XPR logo seated in its own sigil, with a slow glow. */
-function Core() {
+export function Core() {
   return (
     <div className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[38%] -translate-x-1/2 -translate-y-1/2">
       <div
@@ -216,14 +217,9 @@ function Core() {
           <path key={d} d="M100 7l7 7-7 7-7-7Z" fill="#f0d58a" transform={`rotate(${d} 100 100)`} />
         ))}
       </svg>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/assets/xpr-logo.webp"
-        alt={site.logoAlt}
-        width={200}
-        height={150}
-        className="core-logo absolute left-1/2 top-1/2 h-auto w-[62%] -translate-x-1/2 -translate-y-1/2"
-      />
+      <div className="core-logo absolute left-1/2 top-1/2 aspect-[720/541] w-[62%] -translate-x-1/2 -translate-y-1/2">
+        <GlowLogo alt={site.logoAlt} />
+      </div>
     </div>
   );
 }

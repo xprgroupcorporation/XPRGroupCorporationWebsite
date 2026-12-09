@@ -1,6 +1,6 @@
 "use client";
 
-import { m, useMotionValue, useMotionValueEvent, useScroll } from "framer-motion";
+import { type MotionStyle, m, useMotionValue, useMotionValueEvent, useScroll } from "framer-motion";
 import { useCallback, useEffect, useRef } from "react";
 import { FormulaSvg } from "./formula";
 import { useCaps } from "./providers";
@@ -9,8 +9,9 @@ type Key = { at: number; x: number; y: number; scale: number; rotate: number; op
 
 /**
  * One sigil behind the whole page. It follows the scroll:
- * big and faint on Home, then it turns and settles behind the node map,
- * fades out for Products and Story, and returns on Join.
+ * big and faint on Home, it opens into layers and locks around the company
+ * profile on About, moves behind the node map, bursts forward into Products,
+ * and then leaves Story and Join to MergeSigil.
  */
 export function TravelSigil() {
   const { reduced } = useCaps();
@@ -21,6 +22,7 @@ export function TravelSigil() {
   const scale = useMotionValue(1);
   const rotate = useMotionValue(0);
   const opacity = useMotionValue(0);
+  const burst = useMotionValue(0);
 
   const apply = useCallback(
     (top: number) => {
@@ -36,20 +38,25 @@ export function TravelSigil() {
       y.set(mix(a.y, b.y));
       scale.set(mix(a.scale, b.scale));
       rotate.set(reduced ? 0 : mix(a.rotate, b.rotate));
-      opacity.set(mix(a.opacity, b.opacity));
+      // Opens up and brightens halfway between two pages, then locks shut.
+      const open = reduced ? 0 : Math.sin(Math.PI * t) * (i === 0 || i === 2 ? 1 : i === 1 ? 0.45 : 0);
+      burst.set(open);
+      opacity.set(mix(a.opacity, b.opacity) + open * 0.45);
     },
-    [reduced, x, y, scale, rotate, opacity],
+    [reduced, x, y, scale, rotate, opacity, burst],
   );
 
   useEffect(() => {
     const measure = () => {
       const el = (id: string) => document.getElementById(id);
+      const about = el("about");
+      const visual = el("about-visual");
       const make = el("make");
       const map = el("make-map");
       const tools = el("tools");
       const story = el("story");
       const join = el("join");
-      if (!make || !map || !tools || !story || !join) return;
+      if (!about || !visual || !make || !map || !tools || !story || !join) return;
 
       const vw = document.documentElement.clientWidth;
       const vh = window.innerHeight;
@@ -62,17 +69,32 @@ export function TravelSigil() {
         x: r.left + r.width / 2 - vw / 2,
         y: r.top - s.top + r.height / 2 - vh / 2,
         scale: Math.min(r.height * 1.12, r.width * 1.15) / base,
-        rotate: 90,
+        rotate: 270,
         opacity: 0.16,
       };
+      // On wide screens the sigil frames the company profile.
+      const a = about.getBoundingClientRect();
+      const v = visual.getBoundingClientRect();
+      const onAbout =
+        vw >= 1024
+          ? {
+              x: v.left + v.width / 2 - vw / 2,
+              y: v.top - a.top + v.height / 2 - vh / 2,
+              scale: (v.height * 1.75) / base,
+              rotate: 180,
+              opacity: 0.38,
+            }
+          : { x: 0, y: 0, scale: 0.9, rotate: 180, opacity: 0.1 };
       const home = { x: 0, y: 0, scale: 1, rotate: 0, opacity: 0.16 };
 
       keys.current = [
         { at: 0, ...home },
+        { at: about.offsetTop, ...onAbout },
         { at: make.offsetTop, ...onMap },
-        { at: tools.offsetTop, ...onMap, rotate: 135, opacity: 0 },
-        { at: story.offsetTop, ...home, scale: 0.8, rotate: 135, opacity: 0 },
-        { at: join.offsetTop, ...home, rotate: 180 },
+        // Leaving the node map it comes forward to the middle and opens, then hands over to LockOn.
+        { at: tools.offsetTop, ...home, scale: 1.35, rotate: 450, opacity: 0 },
+        { at: story.offsetTop, ...home, scale: 0.8, rotate: 450, opacity: 0 },
+        { at: join.offsetTop, ...home, rotate: 540, opacity: 0 }, // MergeSigil is there instead
       ];
       apply(window.scrollY);
     };
@@ -90,7 +112,7 @@ export function TravelSigil() {
 
   return (
     <div data-travel aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
-      <m.div style={{ x, y, scale, rotate, opacity }} className="aspect-square w-[min(130vw,125vh)] shrink-0">
+      <m.div style={{ x, y, scale, rotate, opacity, "--burst": burst } as MotionStyle} className="aspect-square w-[min(130vw,125vh)] shrink-0">
         <FormulaSvg mode="hero" prefix="travel" logo={false} className="h-auto w-full" />
       </m.div>
     </div>

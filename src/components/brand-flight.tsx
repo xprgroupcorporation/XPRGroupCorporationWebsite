@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { site } from "@/content";
+import { GlowLogo } from "./logo";
 import { useCaps } from "./providers";
 
 const SERIF = { fontFamily: '"Times New Roman", Tinos, "Liberation Serif", serif' };
@@ -31,7 +32,8 @@ const ease = (t: number) => {
 export function BrandFlight() {
   const { reduced } = useCaps();
   const layer = useRef<HTMLDivElement>(null);
-  const logo = useRef<HTMLImageElement>(null);
+  const logo = useRef<HTMLDivElement>(null);
+  const glow = useRef<HTMLDivElement>(null);
   const big = useRef<SVGSVGElement>(null);
   const small = useRef<HTMLSpanElement>(null);
 
@@ -41,7 +43,7 @@ export function BrandFlight() {
 
     const update = () => {
       const fly = layer.current;
-      const next = document.getElementById("make");
+      const next = document.getElementById("about");
       const heroLogo = document.getElementById("hero-logo");
       const title = document.getElementById("hero-title");
       const mark = document.getElementById("brand-mark");
@@ -54,7 +56,7 @@ export function BrandFlight() {
       fly.style.visibility = flying ? "visible" : "hidden";
       if (flying) root.dataset.brand = "flying";
       else delete root.dataset.brand;
-      if (!flying || !logo.current || !big.current || !small.current) return;
+      if (!flying || !logo.current || !glow.current || !big.current || !small.current) return;
 
       // Solid at the start, as faint as the corner mark at the end.
       fly.style.opacity = String(mix(1, 0.4, p));
@@ -66,6 +68,7 @@ export function BrandFlight() {
       const w = mix(from.width, to.width, p);
       const h = w * (to.height / to.width);
       logo.current.style.width = `${from.width}px`;
+      glow.current.style.opacity = String(1 - p); // the corner mark has no glow
       logo.current.style.transform = `translate(${x}px, ${y}px) scale(${w / from.width})`;
 
       // The hero name is SVG text: 1072 units wide, starting 36 units in.
@@ -100,8 +103,13 @@ export function BrandFlight() {
 
   return (
     <div ref={layer} aria-hidden="true" className="pointer-events-none invisible fixed inset-0 z-50 overflow-hidden text-bone">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img ref={logo} src="/assets/xpr-logo.webp" alt="" className="absolute left-0 top-0 h-auto max-w-none origin-top-left" />
+      <div ref={logo} className="absolute left-0 top-0 aspect-[720/541] origin-top-left">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/assets/xpr-logo.webp" alt="" className="h-full w-full" />
+        <div ref={glow} className="absolute inset-0">
+          <GlowLogo />
+        </div>
+      </div>
       <svg ref={big} width="1030" height="80" viewBox="0 0 1030 80" className="absolute left-0 top-0 max-w-none origin-top-left fill-current" style={SERIF}>
         <text x="0" y="62" fontSize="66" fontWeight="700" textLength="1000" lengthAdjust="spacing">
           {site.name.replace("™", "").toUpperCase()}

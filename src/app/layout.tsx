@@ -29,7 +29,6 @@ export const metadata: Metadata = {
     "Roblox tools",
     "Roblox plugins",
     "MAS Framework",
-    "SnapCursorX",
     "Thailand",
   ],
   alternates: { canonical: "/" },
