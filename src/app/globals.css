@@ -207,6 +207,35 @@ html.phone .screen {
 html.phone main > section {
   min-height: 100dvh;
 }
+/*
+ * Phones are slow at redrawing big line art, so the background stays still there.
+ * The sigils still move and fade with the scroll as whole layers.
+ */
+html.phone [data-travel] g,
+html.phone .station-turn,
+html.phone .line-march,
+html.phone .line-pulse,
+html.phone .hud-spin,
+html.phone .hud-spin-rev,
+html.phone .hud-flow,
+html.phone .look,
+html.phone .look-shine {
+  animation: none;
+}
+html.phone .look-shine {
+  display: none;
+}
+html.phone .look {
+  box-shadow: 0 0 24px rgba(168, 92, 255, 0.7);
+}
+html.phone svg,
+html.phone svg g {
+  filter: none !important;
+}
+html.phone [data-travel] > div {
+  will-change: transform, opacity;
+}
+
 /* Keep the footer clear of the gauge and the counter in the corners */
 html.phone #join footer {
   padding-bottom: 2.5rem;
@@ -258,17 +287,7 @@ html.phone #join footer {
   }
 }
 
-/* Touch screens snap section by section */
-@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-snap-type: y mandatory;
-  }
-  main > section {
-    scroll-snap-align: start;
-  }
-}
-
-/* No scrollbar: dragging it would stop between slides. Wheel, keys and touch still work. */
+/* No scrollbar: dragging it would stop between slides. Wheel, keys and swipes still work. */
 html {
   scrollbar-width: none;
 }

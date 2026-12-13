@@ -39,7 +39,9 @@ export function TravelSigil() {
       scale.set(mix(a.scale, b.scale));
       rotate.set(reduced ? 0 : mix(a.rotate, b.rotate));
       // Opens up and brightens halfway between two pages, then locks shut.
-      const open = reduced ? 0 : Math.sin(Math.PI * t) * (i === 0 || i === 2 ? 1 : i === 1 ? 0.45 : 0);
+      // Phones keep the layers together: moving them redraws the whole sigil each frame.
+      const still = reduced || document.documentElement.classList.contains("phone");
+      const open = still ? 0 : Math.sin(Math.PI * t) * (i === 0 || i === 2 ? 1 : i === 1 ? 0.45 : 0);
       burst.set(open);
       opacity.set(mix(a.opacity, b.opacity) + open * 0.45);
     },

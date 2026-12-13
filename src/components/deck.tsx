@@ -3,19 +3,19 @@
 import { useEffect } from "react";
 
 /**
- * Slide-style paging for mouse and keyboard: one gesture, one section.
- * Touch screens use CSS scroll snapping instead (see globals.css).
+ * Slide-style paging: one gesture (wheel, key or swipe), one section.
  * Off under reduced motion, where the page scrolls normally.
  */
 const DURATION = 850;
 const THRESHOLD = 40; // wheel distance before a page turns
 const QUIET = 160; // trackpads keep firing, so wait for this gap
+const SWIPE = 24; // finger travel before a page turns
+const TOUCH_DURATION = 600; // a swipe should answer faster than the wheel
 
 export function Deck() {
   useEffect(() => {
-    const fine = window.matchMedia("(pointer: fine)").matches;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine || still) return;
+    if (still) return;
 
     let raf = 0;
     let moving = false;
@@ -28,7 +28,7 @@ export function Deck() {
     const blocked = () =>
       document.documentElement.classList.contains("intro-lock") || !!document.querySelector('[role="dialog"]');
 
-    const glide = (to: number) => {
+    const glide = (to: number, duration = DURATION) => {
       const from = window.scrollY;
       const target = Math.min(Math.max(to, 0), maxY());
       if (Math.abs(target - from) < 2) return;
@@ -36,7 +36,7 @@ export function Deck() {
       moving = true;
       const start = performance.now();
       const step = (now: number) => {
-        const t = Math.min(Math.max((now - start) / DURATION, 0), 1);
+        const t = Math.min(Math.max((now - start) / duration, 0), 1);
         const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         window.scrollTo(0, from + (target - from) * e);
         if (t < 1) raf = requestAnimationFrame(step);
@@ -45,7 +45,8 @@ export function Deck() {
       raf = requestAnimationFrame(step);
     };
 
-    const turn = (dir: 1 | -1) => {
+    const turn = (dir: 1 | -1, duration = DURATION) => {
+      const go = (to: number) => glide(to, duration);
       const list = slides();
       const y = window.scrollY;
       const vh = window.innerHeight;
@@ -57,11 +58,11 @@ export function Deck() {
       if (!cur) return;
       const bottom = cur.offsetTop + cur.offsetHeight;
       // A section taller than the window is read through first.
-      if (dir === 1 && bottom - (y + vh) > 8) return glide(Math.min(y + vh * 0.8, bottom - vh));
-      if (dir === -1 && y - cur.offsetTop > 8) return glide(Math.max(y - vh * 0.8, cur.offsetTop));
+      if (dir === 1 && bottom - (y + vh) > 8) return go(Math.min(y + vh * 0.8, bottom - vh));
+      if (dir === -1 && y - cur.offsetTop > 8) return go(Math.max(y - vh * 0.8, cur.offsetTop));
       const next = list[i + dir];
       if (!next) return;
-      glide(dir === 1 ? next.offsetTop : Math.max(next.offsetTop, next.offsetTop + next.offsetHeight - vh));
+      go(dir === 1 ? next.offsetTop : Math.max(next.offsetTop, next.offsetTop + next.offsetHeight - vh));
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -79,6 +80,29 @@ export function Deck() {
       turn(sum > 0 ? 1 : -1);
       sum = 0;
       waitQuiet = true;
+    };
+
+    // Swipes: the page does not follow the finger, so it can never rest between two slides.
+    let startX = 0;
+    let startY = 0;
+    let swiping = false;
+    // A second finger, or a zoomed-in page, is left to the browser.
+    const free = (e: TouchEvent) => blocked() || e.touches.length > 1 || (window.visualViewport?.scale ?? 1) > 1.05;
+    const onTouchStart = (e: TouchEvent) => {
+      swiping = !free(e);
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (free(e)) {
+        swiping = false;
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+      const up = startY - e.touches[0].clientY;
+      if (!swiping || moving || Math.abs(up) < SWIPE || Math.abs(up) < Math.abs(startX - e.touches[0].clientX)) return;
+      swiping = false; // one turn per swipe
+      turn(up > 0 ? 1 : -1, TOUCH_DURATION);
     };
 
     // Tab stays on the slide in view (plus the fixed menu), so it never scrolls the page.
@@ -155,6 +179,8 @@ export function Deck() {
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("keydown", onKey);
     document.addEventListener("click", onClick);
     return () => {
@@ -164,6 +190,8 @@ export function Deck() {
       window.removeEventListener("scroll", remember);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("click", onClick);
     };
