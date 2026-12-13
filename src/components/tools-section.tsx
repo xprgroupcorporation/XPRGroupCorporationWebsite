@@ -66,13 +66,13 @@ export function ToolsSection() {
       <SectionHead id="tools-title" label={tools.label} title={tools.title} sub={tools.sub} />
 
       <div
-        className={`screen-body !justify-start gap-4 ${side ? "pr-[max(0px,calc(var(--wheel)-(100vw-100%)/2))] [--wheel:clamp(18rem,25vw,23rem)]" : "relative"}`}
+        className={`screen-body !justify-start gap-4 max-sm:gap-2 [--stack:clamp(11rem,34svh,20rem)] max-sm:[--stack:21svh] ${side ? "pr-[max(0px,calc(var(--wheel)-(100vw-100%)/2))] [--wheel:clamp(18rem,25vw,23rem)]" : "relative"}`}
         onPointerEnter={() => setHeld(true)}
         onPointerLeave={() => setHeld(false)}
         onFocusCapture={() => setHeld(true)}
         onBlurCapture={() => setHeld(false)}
       >
-        <div role="group" aria-label="Filter products" className="flex flex-wrap gap-x-6 border-b border-line">
+        <div role="group" aria-label="Filter products" className="no-scrollbar flex flex-wrap gap-x-6 border-b border-line max-sm:flex-nowrap max-sm:gap-x-4 max-sm:overflow-x-auto">
           {tools.filters.map((f) => {
             const on = f.id === filter;
             const count = tools.items.filter((t) => inFilter(f.id, t.category)).length;
@@ -82,7 +82,7 @@ export function ToolsSection() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => choose(f.id)}
-                className={`relative -mb-px border-b-2 py-2 font-body text-xs uppercase tracking-[0.2em] transition-colors ${
+                className={`relative -mb-px shrink-0 whitespace-nowrap border-b-2 py-2 font-body text-xs uppercase tracking-[0.2em] transition-colors ${
                   f.id === "camp" && campEvent.live ? "pr-6" : ""
                 } ${on ? "border-gold font-semibold text-gold-hi" : "border-transparent text-mute hover:text-bone"}`}
               >
@@ -95,7 +95,7 @@ export function ToolsSection() {
           <Collectible id="tools" className="!relative -my-1 self-center" />
         </div>
 
-        <div className={`grid flex-1 content-center items-center gap-4 ${side ? "grid-cols-2 gap-x-6" : "relative grid-cols-1"}`}>
+        <div className={`grid flex-1 content-center items-center gap-4 max-sm:gap-2 ${side ? "grid-cols-2 gap-x-6" : "relative grid-cols-1"}`}>
             {/* No exit animation: waiting for one jams when products change quickly */}
             <m.div
               key={item.id}
@@ -114,11 +114,11 @@ export function ToolsSection() {
                 <span aria-hidden="true" className="h-px w-8 bg-gold" />
                 {item.status}
               </p>
-              <h3 className="mt-2 font-display text-3xl font-medium leading-tight text-bone lg:text-[2.6rem]">{item.name}</h3>
-              <p className="mt-1 text-lilac">{item.tagline === item.benefit ? "" : item.tagline}</p>
-              <p className="mt-2 max-w-md text-bone/75">{item.benefit}</p>
+              <h3 className="mt-2 max-sm:mt-1 font-display text-3xl max-sm:text-2xl font-medium leading-tight text-bone lg:text-[2.6rem]">{item.name}</h3>
+              <p className="mt-1 text-lilac empty:hidden max-sm:text-sm">{item.tagline === item.benefit ? "" : item.tagline}</p>
+              <p className="mt-2 max-sm:mt-1 max-w-md max-sm:text-sm text-bone/75">{item.benefit}</p>
               {item.features.length ? (
-                <ul className="mt-3 flex flex-wrap gap-2">
+                <ul className="mt-3 max-sm:mt-2 flex flex-wrap gap-2 max-sm:gap-1">
                   {item.features.map((f) => (
                     <li key={f} className="border-l-2 border-violet bg-panel/80 px-3 py-1 text-xs text-bone">
                       {f}
@@ -132,7 +132,7 @@ export function ToolsSection() {
                 .map((a) => (
                   <PreviewBar key={a.id} track={a.track} src={a.preview} active={inView} onPlaying={setPlaying} />
                 ))}
-              <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3">
+              <div className="mt-4 max-sm:mt-2 flex flex-wrap items-center gap-x-8 max-sm:gap-x-5 gap-y-3 max-sm:gap-y-1">
                 <Button href={item.button.href} variant={item.versions.length ? "ghost" : "lilac"}>
                   {item.button.label}
                 </Button>
@@ -145,7 +145,7 @@ export function ToolsSection() {
               </div>
             </m.div>
 
-          <div className={`relative ${side ? "order-2 pt-10" : "order-1 pt-28"}`}>
+          <div className={`relative ${side ? "order-2 pt-10" : "order-1 pt-28 max-sm:pt-12"}`}>
             <Stack item={item} onOpen={item.details ? () => setOpen(item) : undefined} />
           </div>
 
@@ -255,7 +255,7 @@ function Revolver({
       ref={box}
       role="group"
       aria-label="Product cards"
-      className={`relative select-none overflow-hidden ${side ? "h-full touch-pan-x" : "h-48 touch-pan-y"}`}
+      className={`relative select-none overflow-hidden ${side ? "h-full touch-pan-x" : "h-48 max-sm:h-24 touch-pan-y"}`}
       onPointerDown={(e) => {
         drag.current = along(e);
         dragged.current = false;
@@ -294,7 +294,7 @@ function Revolver({
       ) : null}
       <ul
         className={`absolute top-1/2 aspect-[3/2] -translate-x-1/2 -translate-y-1/2 ${
-          side ? "left-[46%] w-[min(19rem,43svh,80%)]" : "left-1/2 w-60"
+          side ? "left-[46%] w-[min(19rem,43svh,80%)]" : "left-1/2 w-60 max-sm:w-32"
         }`}
       >
         {places.map((place) => {
@@ -348,8 +348,8 @@ function Revolver({
                     <span className="font-display text-6xl text-gold-hi">?</span>
                   )}
                 </span>
-                <span className={`block truncate pt-1.5 font-display text-lg leading-tight ${on ? "text-gold-hi" : "text-bone"}`}>{t.name}</span>
-                <span className="block truncate font-body text-[11px] uppercase tracking-[0.2em] text-mute">{t.status}</span>
+                <span className={`block truncate pt-1.5 max-sm:pt-0.5 font-display text-lg max-sm:text-sm leading-tight ${on ? "text-gold-hi" : "text-bone"}`}>{t.name}</span>
+                <span className="block truncate max-sm:hidden font-body text-[11px] uppercase tracking-[0.2em] text-mute">{t.status}</span>
                 {t.id === "camp" && campEvent.live ? <Alert /> : null}
               </button>
             </m.li>
@@ -365,14 +365,14 @@ function Stack({ item, onOpen }: { item: Item; onOpen?: () => void }) {
   const { reduced } = useCaps();
   const picture = art[item.id];
   return (
-    <div className="relative mx-auto h-[clamp(11rem,34svh,20rem)] w-full max-w-md [perspective:900px]">
+    <div className="relative mx-auto h-[var(--stack)] w-full max-w-md [perspective:900px]">
       <span
         aria-hidden="true"
         className="core-glow absolute inset-x-10 inset-y-6 rounded-full"
         style={{ background: "radial-gradient(closest-side, rgba(168,92,255,0.45), transparent)" }}
       />
       {/* Square footprint, tilted into an isometric diamond */}
-      <div className="stack absolute left-1/2 top-1/2 -ml-[calc(clamp(11rem,34svh,20rem)*0.41)] -mt-[calc(clamp(11rem,34svh,20rem)*0.32)] aspect-square w-[calc(clamp(11rem,34svh,20rem)*0.82)]">
+      <div className="stack absolute left-1/2 top-1/2 -ml-[calc(var(--stack)*0.41)] -mt-[calc(var(--stack)*0.32)] aspect-square w-[calc(var(--stack)*0.82)]">
         <Plate z={-72} delay={0}>
           <svg viewBox="0 0 100 100" className="h-full w-full" fill="none" stroke="#d4af5a" strokeWidth="0.5">
             <path d="M1 1H99V99H1Z" />

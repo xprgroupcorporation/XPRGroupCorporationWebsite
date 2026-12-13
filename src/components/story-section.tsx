@@ -24,7 +24,7 @@ export function StorySection() {
         sub={story.sub}
       />
 
-      <div className="screen-body relative gap-5">
+      <div className="screen-body relative gap-5 max-sm:gap-4">
         <div className="grid items-center gap-5 md:grid-cols-[1fr_1.1fr] md:gap-10">
           {/* The two sigils from Products merge into this space (MergeSigil) */}
           <div
@@ -34,7 +34,7 @@ export function StorySection() {
           />
 
           {/* X, P, R: each value sits in its own turning diamond, stacked on the right */}
-          <ul className="grid gap-3 md:gap-6">
+          <ul className="grid gap-3 max-sm:gap-2 md:gap-6">
             {story.values.map((v, i) => (
               <m.li
                 key={v.name}
@@ -46,7 +46,7 @@ export function StorySection() {
               >
                 <span
                   aria-hidden="true"
-                  className={`relative flex h-16 w-16 shrink-0 items-center justify-center ${tone[i]}`}
+                  className={`relative flex h-16 w-16 max-sm:h-11 max-sm:w-11 shrink-0 items-center justify-center ${tone[i]}`}
                 >
                   <svg
                     viewBox="0 0 64 64"
@@ -93,7 +93,7 @@ export function StorySection() {
           >
             <span className="story-light absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-bone to-transparent" />
           </m.div>
-          <ol className="grid gap-4 border-l border-line md:grid-cols-4 md:border-l-0">
+          <ol className="grid gap-4 max-sm:grid-cols-2 max-sm:gap-3 max-sm:border-l-0 border-l border-line md:grid-cols-4 md:border-l-0">
             {story.steps.map((s, i) => {
               const now = i === story.steps.length - 1;
               return (
@@ -103,11 +103,11 @@ export function StorySection() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={seen}
                   transition={{ delay: 0.6 + i * 0.4, duration: 0.45 }}
-                  className="relative pl-6 md:pl-0 md:pt-6"
+                  className="relative pl-6 max-sm:border-t max-sm:border-gold/40 max-sm:pl-0 max-sm:pt-2 md:pl-0 md:pt-6"
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute -left-[7px] top-1 flex h-[15px] w-[15px] items-center justify-center md:left-0 md:top-0"
+                    className="absolute -left-[7px] top-1 max-sm:hidden flex h-[15px] w-[15px] items-center justify-center md:left-0 md:top-0"
                   >
                     {now ? (
                       <span className="absolute inset-0 animate-ping rounded-full bg-lilac/60" />
@@ -117,7 +117,7 @@ export function StorySection() {
                     />
                   </span>
                   <p
-                    className={`font-display text-3xl font-medium leading-none ${now ? "text-lilac" : "text-gold-hi"}`}
+                    className={`font-display text-3xl max-sm:text-2xl font-medium leading-none ${now ? "text-lilac" : "text-gold-hi"}`}
                   >
                     {s.year}
                   </p>

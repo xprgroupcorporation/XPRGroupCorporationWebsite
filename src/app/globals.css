@@ -190,7 +190,25 @@ html.has-cursor [role="region"] {
   }
 }
 
-/* Mobile: keep it light */
+/*
+ * Phones: one slide, one screen. Sizes in rem follow the screen height,
+ * so shorter phones get a slightly smaller page instead of a scroll.
+ * Each section also uses max-sm: classes to lay itself out tighter.
+ */
+@media (max-width: 639px) {
+  html {
+    font-size: clamp(13px, 1.95svh, 16px);
+  }
+  .screen {
+    padding: 3.25rem 1rem 0.75rem;
+  }
+}
+/* The phone's address bar hides while scrolling; keep slides as tall as what is visible */
+@media (max-width: 639px) and (pointer: coarse) {
+  main > section {
+    min-height: 100dvh;
+  }
+}
 
 
 /* Short laptop screens: tighten so each section still fits */

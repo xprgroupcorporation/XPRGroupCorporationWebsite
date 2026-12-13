@@ -28,9 +28,9 @@ export function MakeSection() {
 
       {/* Phone: stacked. Tablet and PC: map left, info right. */}
       <div className="md:grid md:min-h-[18rem] md:flex-1 md:grid-cols-[1.5fr_1fr] md:items-stretch md:gap-6">
-        <div id="make-map" className="relative aspect-square w-full md:aspect-auto md:h-full">
+        <div id="make-map" className="relative aspect-square w-full max-sm:aspect-auto max-sm:h-[29svh] md:aspect-auto md:h-full">
           {/* Square stage, as large as the space allows */}
-          <div className="absolute inset-0 m-auto aspect-square max-h-full w-full md:h-full md:w-auto md:max-w-full">
+          <div className="absolute inset-0 m-auto aspect-square max-h-full w-full max-sm:h-full max-sm:w-auto md:h-full md:w-auto md:max-w-full">
             {/* Aims in each time the slide arrives */}
             <m.div
               className="absolute inset-0"
@@ -124,14 +124,14 @@ function SegmentPanel({ node, onPick }: { node: (typeof make.nodes)[number]; onP
       role="region"
       aria-live="polite"
       aria-label={`${node.full} details`}
-      className="relative z-10 mt-4 flex flex-col overflow-hidden border border-line bg-panel/90 md:mt-0 md:self-center"
+      className="relative z-10 mt-4 flex flex-col overflow-hidden border border-line bg-panel/90 max-sm:mt-2 md:mt-0 md:self-center"
     >
       {/* Corner brackets */}
       <span aria-hidden="true" className="absolute left-0 top-0 h-5 w-5 border-l-2 border-t-2 border-gold" />
       <span aria-hidden="true" className="absolute right-0 top-0 h-5 w-5 border-r-2 border-t-2 border-gold" />
 
-      <m.div key={node.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35 }} className="relative p-6 lg:p-7">
-        <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-6 font-display text-[9rem] leading-none text-violet/15">
+      <m.div key={node.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.35 }} className="relative p-6 max-sm:p-3 lg:p-7">
+        <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-6 font-display text-[9rem] max-sm:text-[6rem] leading-none text-violet/15">
           {GREEK[node.id]}
         </span>
         <p className="flex items-center gap-3 font-body text-[11px] uppercase tracking-[0.25em]">
@@ -141,11 +141,11 @@ function SegmentPanel({ node, onPick }: { node: (typeof make.nodes)[number]; onP
             {node.status}
           </span>
         </p>
-        <h3 className="mt-3 font-display text-2xl font-medium uppercase leading-tight text-bone lg:text-3xl">{node.full}</h3>
+        <h3 className="mt-3 max-sm:mt-2 font-display text-2xl max-sm:text-xl font-medium uppercase leading-tight text-bone lg:text-3xl">{node.full}</h3>
         <p className="mt-1 font-body text-xs uppercase tracking-[0.25em] text-violet">{live ? node.headline : "Sealed"}</p>
-        <p className="mt-3 text-bone/80">{live ? node.text : make.comingSoon}</p>
+        <p className="mt-3 max-sm:mt-1 max-sm:text-sm text-bone/80">{live ? node.text : make.comingSoon}</p>
         {live ? null : (
-          <div aria-hidden="true" className="mt-4 grid grid-cols-2 gap-2">
+          <div aria-hidden="true" className="mt-4 max-sm:mt-2 grid grid-cols-2 gap-2">
             {[0, 1, 2, 3].map((i) => (
               <span key={i} className="flex items-center gap-2 border border-dashed border-line px-3 py-2 text-sm text-mute">
                 <span className="h-1.5 w-1.5 rotate-45 border border-lilac/60" />
@@ -154,14 +154,14 @@ function SegmentPanel({ node, onPick }: { node: (typeof make.nodes)[number]; onP
             ))}
           </div>
         )}
-        <ul className="mt-4 grid grid-cols-2 gap-2 empty:hidden">
+        <ul className="mt-4 max-sm:mt-2 grid grid-cols-2 gap-2 max-sm:gap-1 empty:hidden">
           {node.areas.map((a, i) => (
             <m.li
               key={a}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.15 + i * 0.07 }}
-              className="flex items-center gap-2 border border-line bg-ink/60 px-3 py-2 text-sm text-bone/85"
+              className="flex items-center gap-2 border border-line bg-ink/60 px-3 py-2 max-sm:py-1 text-sm text-bone/85"
             >
               <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rotate-45 bg-gold" />
               {a}

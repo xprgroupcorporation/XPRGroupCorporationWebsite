@@ -48,7 +48,7 @@ export function JoinSection() {
       <SectionHead id="join-title" label={join.label} title={join.title} sub={join.sub} />
 
       <div className="screen-body">
-        <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr]">
+        <div className="grid items-center gap-8 max-sm:gap-3 lg:grid-cols-[1.1fr_1fr]">
           {/* The merged sigil comes to rest behind this card */}
           <div id="join-card">
             <m.div
@@ -57,14 +57,14 @@ export function JoinSection() {
               viewport={{ amount: 0.4 }}
               whileHover={{ scale: 1.02, rotate: -0.6 }}
               transition={{ duration: 0.6 }}
-              className="mx-auto w-full max-w-xl border border-gold/40 shadow-[0_24px_70px_-24px_rgba(168,92,255,0.6)]"
+              className="mx-auto w-full max-w-xl max-sm:max-w-[min(100%,26svh)] border border-gold/40 shadow-[0_24px_70px_-24px_rgba(168,92,255,0.6)]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/assets/brand-ring.webp" alt={join.cardAlt} width={1050} height={600} loading="lazy" className="h-auto w-full" />
             </m.div>
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 max-sm:gap-2">
             {join.groups.map((g, gi) => (
               <m.div
                 key={g.title}
@@ -73,7 +73,7 @@ export function JoinSection() {
                 viewport={{ amount: 0.4 }}
                 transition={{ delay: 0.1 + gi * 0.12, duration: 0.45 }}
               >
-                <h3 className="mb-2 flex items-center gap-3 font-body text-[11px] uppercase tracking-[0.3em] text-gold">
+                <h3 className="mb-2 max-sm:mb-1 flex items-center gap-3 font-body text-[11px] uppercase tracking-[0.3em] text-gold">
                   {g.title}
                   <span aria-hidden="true" className="h-px flex-1 bg-line" />
                 </h3>
@@ -86,7 +86,7 @@ export function JoinSection() {
                         <a
                           href={l.href}
                           {...external(l.href)}
-                          className={`flex items-center gap-3 px-4 py-3 font-body text-sm tracking-wider transition-colors ${
+                          className={`flex items-center gap-3 px-4 py-3 max-sm:px-3 max-sm:py-2 font-body text-sm tracking-wider transition-colors ${
                             main ? "bg-gold font-semibold text-ink hover:bg-gold-hi" : `${card} text-bone hover:text-gold-hi`
                           }`}
                         >
