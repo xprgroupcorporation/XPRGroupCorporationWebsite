@@ -36,46 +36,55 @@ const diamond = (x: number, y: number, r: number) => `M${x} ${y - r}L${x + r} ${
 
 export function MapHud() {
   return (
-    <svg viewBox="0 0 600 600" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true" fill="none">
-      <g className="hud-spin">
+    <>
+      <Sheet className="hud-spin">
         <circle cx="300" cy="300" r="286" stroke={GOLD} strokeOpacity="0.65" />
         <path d={TICKS} stroke={GOLD} strokeOpacity="0.8" />
-      </g>
+      </Sheet>
+      <Sheet>
+        <path d={ARCS} stroke={GOLD} strokeOpacity="0.85" strokeWidth="1.5" />
+        <path d={CROSSES} stroke={LILAC} strokeOpacity="0.9" strokeWidth="1.5" />
+        {MARKS.map(([x, y]) => (
+          <path key={`${x}-${y}`} d={diamond(x, y, 8)} stroke={GOLD} fill="#050407" strokeWidth="1.5" />
+        ))}
 
-      <path d={ARCS} stroke={GOLD} strokeOpacity="0.85" strokeWidth="1.5" />
-      <path d={CROSSES} stroke={LILAC} strokeOpacity="0.9" strokeWidth="1.5" />
-      {MARKS.map(([x, y]) => (
-        <path key={`${x}-${y}`} d={diamond(x, y, 8)} stroke={GOLD} fill="#050407" strokeWidth="1.5" />
-      ))}
+        <path d={SPOKES} stroke={VIOLET} strokeOpacity="0.8" />
 
-      <g className="hud-spin-rev">
+        {/* Side rails, like a range finder */}
+        {[-1, 1].map((side) => {
+          const x = (n: number) => 300 + side * n;
+          return (
+            <g key={side} stroke={GOLD}>
+              <path d={`M${x(296)} 300L${x(420)} 300`} strokeOpacity="0.9" strokeDasharray="2 8" strokeWidth="2" />
+              <path d={`M${x(348)} 288v24M${x(358)} 292v16`} strokeOpacity="0.8" strokeWidth="2" />
+              <path d={`M${x(300)} 286l${side * 14} 14l${-side * 14} 14`} strokeOpacity="0.8" />
+              <path d={diamond(x(432), 300, 6)} strokeOpacity="0.7" />
+              {[0, 1, 2].map((row) => (
+                <path
+                  key={row}
+                  d={`M${x(340)} ${232 + row * 12}L${x(404 - row * 14)} ${232 + row * 12}`}
+                  stroke={VIOLET}
+                  strokeOpacity="0.8"
+                  strokeWidth="3"
+                  strokeDasharray="3 5"
+                />
+              ))}
+            </g>
+          );
+        })}
+      </Sheet>
+      <Sheet className="hud-spin-rev">
         <circle cx="300" cy="300" r="196" stroke={VIOLET} strokeOpacity="0.9" strokeDasharray="2 10" strokeWidth="2" />
         <circle cx="300" cy="300" r="178" stroke={VIOLET} strokeOpacity="0.6" />
-      </g>
-      <path d={SPOKES} stroke={VIOLET} strokeOpacity="0.8" />
+      </Sheet>
+    </>
+  );
+}
 
-      {/* Side rails, like a range finder */}
-      {[-1, 1].map((side) => {
-        const x = (n: number) => 300 + side * n;
-        return (
-          <g key={side} stroke={GOLD}>
-            <path d={`M${x(296)} 300L${x(420)} 300`} strokeOpacity="0.9" strokeDasharray="2 8" strokeWidth="2" />
-            <path d={`M${x(348)} 288v24M${x(358)} 292v16`} strokeOpacity="0.8" strokeWidth="2" />
-            <path d={`M${x(300)} 286l${side * 14} 14l${-side * 14} 14`} strokeOpacity="0.8" />
-            <path d={diamond(x(432), 300, 6)} strokeOpacity="0.7" />
-            {[0, 1, 2].map((row) => (
-              <path
-                key={row}
-                d={`M${x(340)} ${232 + row * 12}L${x(404 - row * 14)} ${232 + row * 12}`}
-                stroke={VIOLET}
-                strokeOpacity="0.8"
-                strokeWidth="3"
-                strokeDasharray="3 5"
-              />
-            ))}
-          </g>
-        );
-      })}
+function Sheet({ className = "", children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <svg viewBox="0 0 600 600" className={`absolute inset-0 h-full w-full overflow-visible ${className}`} aria-hidden="true" fill="none">
+      {children}
     </svg>
   );
 }

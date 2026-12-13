@@ -7,6 +7,9 @@ import { useCaps } from "./providers";
 
 type Key = { at: number; x: number; y: number; scale: number; rotate: number; opacity: number };
 
+// Each layer is drawn once on its own flat sheet; the sheets move, not the lines (see globals.css).
+const PARTS = ["rim", "axes", "outer", "mid", "inner", "lotus"] as const;
+
 /**
  * One sigil behind the whole page. It follows the scroll:
  * big and faint on Home, it opens into layers and locks around the company
@@ -39,9 +42,7 @@ export function TravelSigil() {
       scale.set(mix(a.scale, b.scale));
       rotate.set(reduced ? 0 : mix(a.rotate, b.rotate));
       // Opens up and brightens halfway between two pages, then locks shut.
-      // Phones keep the layers together: moving them redraws the whole sigil each frame.
-      const still = reduced || document.documentElement.classList.contains("phone");
-      const open = still ? 0 : Math.sin(Math.PI * t) * (i === 0 || i === 2 ? 1 : i === 1 ? 0.45 : 0);
+      const open = reduced ? 0 : Math.sin(Math.PI * t) * (i === 0 || i === 2 ? 1 : i === 1 ? 0.45 : 0);
       burst.set(open);
       opacity.set(mix(a.opacity, b.opacity) + open * 0.45);
     },
@@ -114,8 +115,14 @@ export function TravelSigil() {
 
   return (
     <div data-travel aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
-      <m.div style={{ x, y, scale, rotate, opacity, "--burst": burst } as MotionStyle} className="aspect-square w-[min(130vw,125vh)] shrink-0">
-        <FormulaSvg mode="hero" prefix="travel" logo={false} className="h-auto w-full" />
+      <m.div style={{ x, y, scale, rotate, opacity, "--burst": burst } as MotionStyle} className="relative aspect-square w-[min(130vw,125vh)] shrink-0">
+        {PARTS.map((part) => (
+          <div key={part} className={`sheet sheet-${part} absolute inset-0`}>
+            <div className="sheet-turn">
+              <FormulaSvg mode="hero" prefix={`travel-${part}`} logo={false} className="h-auto w-full" />
+            </div>
+          </div>
+        ))}
       </m.div>
     </div>
   );

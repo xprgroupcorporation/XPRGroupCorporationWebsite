@@ -155,14 +155,10 @@ export function MergeSigil() {
       </svg>
       <div ref={flash} className={`${piece} rounded-full`} style={{ ...sized, border: "4px solid #f0d58a", boxShadow: "0 0 40px 6px rgba(168,92,255,0.5), inset 0 0 40px 4px rgba(168,92,255,0.35)" }} />
       <div ref={first} className={piece} style={sized}>
-        <svg viewBox="-180 -180 360 360" fill="none" className="h-full w-full">
-          <Station x={0} y={0} />
-        </svg>
+        <Sheets />
       </div>
       <div ref={second} className={piece} style={sized}>
-        <svg viewBox="-180 -180 360 360" fill="none" className="h-full w-full">
-          <Station x={0} y={0} delay={0.8} />
-        </svg>
+        <Sheets delay={0.8} />
       </div>
       <div ref={logo} className={piece} style={sized}>
         <div className="absolute left-[38%] top-[41%] aspect-[720/541] w-[24%]">
@@ -170,5 +166,20 @@ export function MergeSigil() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** One sigil as three flat sheets, so its two rings can turn without being redrawn. */
+function Sheets({ delay }: { delay?: number }) {
+  return (
+    <>
+      {(["front", "back", "beat"] as const).map((part) => (
+        <div key={part} className={`station-sheet station-sheet-${part} absolute inset-0`}>
+          <svg viewBox="-180 -180 360 360" fill="none" className="h-full w-full">
+            <Station x={0} y={0} delay={delay} />
+          </svg>
+        </div>
+      ))}
+    </>
   );
 }

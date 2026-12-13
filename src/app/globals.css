@@ -207,16 +207,10 @@ html.phone .screen {
 html.phone main > section {
   min-height: 100dvh;
 }
-/*
- * Phones are slow at redrawing big line art, so the background stays still there.
- * The sigils still move and fade with the scroll as whole layers.
- */
-html.phone [data-travel] g,
+/* Phones are slow at redrawing line art: the small running details stay still there */
 html.phone .station-turn,
 html.phone .line-march,
 html.phone .line-pulse,
-html.phone .hud-spin,
-html.phone .hud-spin-rev,
 html.phone .hud-flow,
 html.phone .look,
 html.phone .look-shine {
@@ -234,6 +228,68 @@ html.phone svg g {
 }
 html.phone [data-travel] > div {
   will-change: transform, opacity;
+}
+/*
+ * Big sigils: redrawing lines every frame is slow, so the lines stay put and the
+ * flat sheets holding them turn and open instead.
+ */
+[data-travel] .sheet g,
+.station-sheet .station-turn {
+  animation: none;
+}
+[data-travel] .sheet g.sig-layer {
+  transform: none;
+}
+.sheet svg > * {
+  display: none;
+}
+.sheet-rim svg > .sig-rim,
+.sheet-axes svg > path,
+.sheet-outer svg > .sig-outer,
+.sheet-mid svg > .sig-mid,
+.sheet-inner svg > .sig-inner,
+.sheet-lotus svg > .sig-lotus {
+  display: inline;
+}
+/* Phones keep the sheets ready in memory. PCs redraw on resize of a sheet, so lines stay sharp. */
+html.phone .sheet,
+html.phone .sheet-turn {
+  will-change: transform;
+}
+.station-sheet svg > g > * {
+  display: none;
+}
+.station-sheet-front svg > g > .station-turn:not(.station-back),
+.station-sheet-back svg > g > .station-back,
+.station-sheet-beat svg > g > .station-beat {
+  display: inline;
+}
+.station-sheet-front {
+  animation: hud-turn 30s linear infinite;
+}
+.station-sheet-back {
+  animation: hud-turn 18s linear infinite reverse;
+}
+.sheet-rim {
+  transform: scale(calc(1 + var(--burst, 0) * 0.28)) rotate(calc(var(--burst, 0) * -60deg));
+}
+.sheet-lotus {
+  transform: scale(calc(1 + var(--burst, 0) * 0.5)) rotate(calc(var(--burst, 0) * 90deg));
+}
+.sheet-outer {
+  transform: scale(calc(1 + var(--burst, 0) * 0.12)) rotate(calc(var(--burst, 0) * 45deg));
+}
+.sheet-mid {
+  transform: scale(calc(1 - var(--burst, 0) * 0.18)) rotate(calc(var(--burst, 0) * -90deg));
+}
+.sheet-inner {
+  transform: scale(calc(1 - var(--burst, 0) * 0.45)) rotate(calc(var(--burst, 0) * 135deg));
+}
+.sheet-lotus .sheet-turn {
+  animation: hud-turn 160s linear infinite;
+}
+.sheet-rim .sheet-turn {
+  animation: hud-turn 200s linear infinite reverse;
 }
 
 /* Keep the footer clear of the gauge and the counter in the corners */
