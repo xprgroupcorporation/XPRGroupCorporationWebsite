@@ -191,22 +191,50 @@ html.has-cursor [role="region"] {
 }
 
 /*
- * Phones: one slide, one screen. Sizes in rem follow the screen height,
- * so shorter phones get a slightly smaller page instead of a scroll.
- * Each section also uses max-sm: classes to lay itself out tighter.
+ * Upright phones (see layout.tsx): the page is 640px wide, scaled to the screen.
+ * Type is a step larger to stay readable, with more room around each slide.
  */
-@media (max-width: 639px) {
-  html {
-    font-size: clamp(13px, 1.95svh, 16px);
-  }
-  .screen {
-    padding: 3.25rem 1rem 0.75rem;
-  }
+html.phone {
+  font-size: 18px;
 }
-/* The phone's address bar hides while scrolling; keep slides as tall as what is visible */
-@media (max-width: 639px) and (pointer: coarse) {
-  main > section {
-    min-height: 100dvh;
+html.phone .text-\[11px\] {
+  font-size: 13px;
+}
+html.phone .screen {
+  padding: 4.5rem 2.25rem 2.5rem;
+}
+/* The address bar hides while scrolling; keep slides as tall as what is visible */
+html.phone main > section {
+  min-height: 100dvh;
+}
+/* Keep the footer clear of the gauge and the counter in the corners */
+html.phone #join footer {
+  padding-bottom: 2.5rem;
+}
+/* Shorter phones (16:9): smaller node map and product stack */
+@media (max-height: 1250px) {
+  html.phone .screen {
+    padding: 3.75rem 2.25rem 1.5rem;
+  }
+  html.phone #make-map {
+    aspect-ratio: auto;
+    height: 40svh;
+  }
+  html.phone #make-map > div {
+    width: auto;
+    height: 100%;
+  }
+  html.phone #tools {
+    --stack: 20svh;
+  }
+  html.phone #tools .stack-room {
+    padding-top: 4rem;
+  }
+  html.phone #tools [aria-label="Product cards"] {
+    height: 9rem;
+  }
+  html.phone #tools [aria-label="Product cards"] ul {
+    width: 11rem;
   }
 }
 

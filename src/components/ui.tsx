@@ -59,7 +59,7 @@ export function SectionHead({
   id: string;
 }) {
   return (
-    <header className="mb-5 max-sm:mb-2 max-w-2xl self-start text-left">
+    <header className="mb-5 max-w-2xl self-start text-left">
       <p className="mb-1.5 font-body text-[11px] uppercase tracking-[0.35em] text-gold">{label}</p>
       <m.h2
         id={id}
@@ -71,7 +71,7 @@ export function SectionHead({
       >
         {title}
       </m.h2>
-      <p className="mt-1.5 max-sm:mt-1 text-base max-sm:text-sm text-mute">{sub}</p>
+      <p className="mt-1.5 text-base text-mute">{sub}</p>
     </header>
   );
 }
