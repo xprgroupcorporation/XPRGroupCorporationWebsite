@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cinzel, Chakra_Petch } from "next/font/google";
 import "./globals.css";
 import { links, site } from "@/content";
+import { siteUrl } from "@/lib/site-url";
 
 const display = Cinzel({
   subsets: ["latin"],
@@ -17,27 +18,27 @@ const body = Chakra_Petch({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: site.title,
   description: site.description,
   applicationName: site.name,
   keywords: [
-    "XPR Group",
+    "XPR Group Corporation",
+    "XPR Studio",
     "Roblox tools",
     "Roblox plugins",
     "MAS Framework",
     "Thailand",
   ],
-  alternates: { canonical: "/" },
+  alternates: { canonical: `${siteUrl}/` },
   openGraph: {
     type: "website",
     title: site.title,
     description: site.description,
     siteName: site.name,
-    url: "/",
+    locale: "en",
+    url: `${siteUrl}/`,
     // Built from the XPR logo. Replace public/og.png with a final 1200x630 design if you like.
     images: [{ url: "/og.png", width: 1200, height: 630, alt: site.ogAlt }],
   },
@@ -58,17 +59,14 @@ export const viewport: Viewport = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: site.name,
+  "@id": `${siteUrl}/#organization`,
+  name: "XPR Group Corporation",
+  alternateName: "XPR Group Corporation (Thailand)",
+  url: siteUrl,
+  logo: `${siteUrl}/assets/xpr-logo-512.png`,
   description: site.description,
-  sameAs: [
-    links.github,
-    links.youtube,
-    links.tiktok,
-    links.instagram,
-    links.discord,
-    links.medal,
-    links.roblox,
-  ],
+  foundingLocation: { "@type": "Place", name: "Thailand" },
+  sameAs: [links.github, links.discord, links.roblox, links.youtube, links.tiktok, links.instagram],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

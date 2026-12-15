@@ -343,7 +343,7 @@ function Revolver({
                 <span aria-hidden="true" className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden bg-ink">
                   {picture ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={picture.src} alt="" width={400} height={400} draggable={false} className={`h-full w-full ${picture.fit ? "object-contain py-1" : "object-cover"}`} />
+                    <img src={picture.src} alt={picture.alt} width={400} height={400} draggable={false} className={`h-full w-full ${picture.fit ? "object-contain py-1" : "object-cover"}`} />
                   ) : (
                     <span className="font-display text-6xl text-gold-hi">?</span>
                   )}

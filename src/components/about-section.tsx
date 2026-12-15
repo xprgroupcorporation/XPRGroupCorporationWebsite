@@ -52,7 +52,7 @@ export function AboutSection() {
               {about.branches.map((b, i) => (
                 <m.li key={b.id} {...rise(0.3 + i * 0.12)} className="flex items-center gap-4 border border-line bg-panel/90 p-4 transition-colors hover:border-gold/70">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={b.logo} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-full border border-gold/60 object-cover" />
+                  <img src={b.logo} alt={`${b.name} logo`} width={56} height={56} className="h-14 w-14 shrink-0 rounded-full border border-gold/60 object-cover" />
                   <div>
                     <p className="font-body text-[11px] tracking-[0.2em] text-violet">{b.segment}</p>
                     <h3 className="font-display text-lg leading-tight text-bone">{b.name}</h3>
@@ -74,7 +74,7 @@ export function AboutSection() {
             <div className="border border-gold/25">
               <div className="flex items-center gap-3 border-b border-gold/60 bg-gradient-to-r from-violet/25 to-transparent px-5 py-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/assets/xpr-logo.webp" alt="" width={40} height={40} className="h-10 w-10 object-contain" />
+                <img src="/assets/xpr-logo.webp" alt="XPR Group Corporation logo" width={40} height={40} className="h-10 w-10 object-contain" />
                 <h3 className="font-display text-lg text-gold-hi">{about.profileTitle}</h3>
               </div>
               <dl>

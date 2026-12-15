@@ -15,6 +15,8 @@ export const links = {
   medal: "https://medal.tv/u/AC4_XPR_S",
   roblox: "https://www.roblox.com/communities/462498361/XPR-Studio-New",
   masFramework: "https://github.com/xprgroupcorporation/MASFramework",
+  /** The MAS Framework website (its own site). */
+  masSite: "https://masframework.xprgroupcorporation.workers.dev/",
   snapCursorX: "https://github.com/xprgroupcorporation/SnapCursorX",
   xcsl: "https://github.com/xprgroupcorporation/XCSL",
   musicLicense: "https://canva.link/kklsg1jpgoz7mzf",
@@ -400,7 +402,7 @@ export const campEvent = {
   stage: 1,
 };
 
-/** XPR Group is the goal (our vision); the branches carry out the mission today. */
+/** XPR Group Corporation is the goal (our vision); the branches carry out the mission today. */
 export const about = {
   label: "Who we are",
   title: "About us.",
@@ -482,6 +484,7 @@ export const join = {
       title: "Official",
       links: [
         { id: "github", label: "GitHub", href: links.github },
+        { id: "mas", label: "MAS Framework website", href: links.masSite },
         { id: "mail", label: "Contact us: xprgroupcorporation@gmail.com", href: links.email },
       ],
     },

@@ -31,6 +31,7 @@ const TikTokIcon = (p: SVGProps<SVGSVGElement>) => (
 const style: Record<string, { icon: (p: SVGProps<SVGSVGElement>) => ReactNode; color: string }> = {
   discord: { icon: ChatIcon, color: "#9aa5ff" },
   github: { icon: CodeIcon, color: "#a98bff" },
+  mas: { icon: CodeIcon, color: "#d4af5a" },
   roblox: { icon: ControllerIcon, color: "#e4e0ec" },
   youtube: { icon: YouTubeIcon, color: "#ff5a5a" },
   instagram: { icon: InstagramIcon, color: "#f09be0" },
