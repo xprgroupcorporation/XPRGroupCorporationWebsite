@@ -29,9 +29,18 @@ export function TravelSigil() {
   const burst = useMotionValue(0);
   // 0 is the formula, 1 is the planets of About.
   const orbit = useMotionValue(0);
-  const formula = useTransform(orbit, (v) => 1 - v);
-  const formulaShown = useTransform(orbit, (v) => (v < 0.99 ? "visible" : "hidden"));
-  const orbitShown = useTransform(orbit, (v) => (v > 0.01 ? "visible" : "hidden"));
+  // One shape shrinks and twists away while the other closes in, so the two never sit on top of each other.
+  const swap = useTransform(orbit, (v) => {
+    const c = Math.min(Math.max((v - 0.2) / 0.6, 0), 1);
+    return c * c * (3 - 2 * c);
+  });
+  const formula = useTransform(swap, (s) => 1 - s);
+  const formulaScale = useTransform(swap, (s) => 1 - s * 0.6);
+  const formulaTurn = useTransform(swap, (s) => s * 120);
+  const orbitScale = useTransform(swap, (s) => 1.8 - s * 0.8);
+  const orbitTurn = useTransform(swap, (s) => (s - 1) * 120);
+  const formulaShown = useTransform(swap, (s) => (s < 0.99 ? "visible" : "hidden"));
+  const orbitShown = useTransform(swap, (s) => (s > 0.01 ? "visible" : "hidden"));
 
   const apply = useCallback(
     (top: number) => {
@@ -98,7 +107,7 @@ export function TravelSigil() {
               opacity: 0.3,
             }
           : { x: 0, y: 0, scale: 0.9, rotate: 180, opacity: 0.1 };
-      const home = { x: 0, y: 0, scale: 1, rotate: 0, opacity: 0.16 };
+      const home = { x: 0, y: 0, scale: 1, rotate: 0, opacity: 0.28 };
 
       keys.current = [
         { at: 0, ...home },
@@ -126,7 +135,7 @@ export function TravelSigil() {
   return (
     <div data-travel aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
       <m.div style={{ x, y, scale, rotate, opacity, "--burst": burst } as MotionStyle} className="relative aspect-square w-[min(130vw,125vh)] shrink-0">
-        <m.div style={{ opacity: formula, visibility: formulaShown }} className="absolute inset-0">
+        <m.div style={{ opacity: formula, scale: formulaScale, rotate: formulaTurn, visibility: formulaShown }} className="absolute inset-0">
           {PARTS.map((part) => (
             <div key={part} className={`sheet sheet-${part} absolute inset-0`}>
               <div className="sheet-turn">
@@ -135,7 +144,7 @@ export function TravelSigil() {
             </div>
           ))}
         </m.div>
-        <m.div style={{ opacity: orbit, visibility: orbitShown }} className="absolute inset-0">
+        <m.div style={{ opacity: swap, scale: orbitScale, rotate: orbitTurn, visibility: orbitShown }} className="absolute inset-0">
           <Orrery />
         </m.div>
       </m.div>

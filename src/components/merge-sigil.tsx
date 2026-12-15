@@ -171,7 +171,7 @@ export function MergeSigil() {
         <Clock />
       </div>
       <div ref={logo} className={piece} style={sized}>
-        <div className="absolute left-[38%] top-[41%] aspect-[720/541] w-[24%]">
+        <div className="absolute left-[33%] top-[37.2%] aspect-[720/541] w-[34%]">
           <GlowLogo />
         </div>
       </div>
