@@ -1,7 +1,8 @@
 "use client";
 
-import { type MotionStyle, m, useMotionValue, useMotionValueEvent, useScroll } from "framer-motion";
+import { type MotionStyle, m, useMotionValue, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { useCallback, useEffect, useRef } from "react";
+import { Orrery } from "./big-sigils";
 import { FormulaSvg } from "./formula";
 import { useCaps } from "./providers";
 
@@ -12,8 +13,8 @@ const PARTS = ["rim", "axes", "outer", "mid", "inner", "lotus"] as const;
 
 /**
  * One sigil behind the whole page. It follows the scroll:
- * big and faint on Home, it opens into layers and locks around the company
- * profile on About, moves behind the node map, bursts forward into Products,
+ * big and faint on Home, it turns into planets going round the company
+ * profile on About, then moves behind the node map, bursts forward into Products,
  * and then leaves Story and Join to MergeSigil.
  */
 export function TravelSigil() {
@@ -26,6 +27,11 @@ export function TravelSigil() {
   const rotate = useMotionValue(0);
   const opacity = useMotionValue(0);
   const burst = useMotionValue(0);
+  // 0 is the formula, 1 is the planets of About.
+  const orbit = useMotionValue(0);
+  const formula = useTransform(orbit, (v) => 1 - v);
+  const formulaShown = useTransform(orbit, (v) => (v < 0.99 ? "visible" : "hidden"));
+  const orbitShown = useTransform(orbit, (v) => (v > 0.01 ? "visible" : "hidden"));
 
   const apply = useCallback(
     (top: number) => {
@@ -44,9 +50,11 @@ export function TravelSigil() {
       // Opens up and brightens halfway between two pages, then locks shut.
       const open = reduced ? 0 : Math.sin(Math.PI * t) * (i === 0 || i === 2 ? 1 : i === 1 ? 0.45 : 0);
       burst.set(open);
+      const planets = i === 0 ? t : i === 1 ? 1 - t : 0;
+      orbit.set(reduced ? Math.round(planets) : planets);
       opacity.set(mix(a.opacity, b.opacity) + open * 0.45);
     },
-    [reduced, x, y, scale, rotate, opacity, burst],
+    [reduced, x, y, scale, rotate, opacity, burst, orbit],
   );
 
   useEffect(() => {
@@ -75,7 +83,7 @@ export function TravelSigil() {
         rotate: 270,
         opacity: 0.16,
       };
-      // On wide screens the sigil frames the company profile.
+      // On wide screens the planets circle the company profile.
       const a = about.getBoundingClientRect();
       const v = visual.getBoundingClientRect();
       const onAbout =
@@ -83,9 +91,9 @@ export function TravelSigil() {
           ? {
               x: v.left + v.width / 2 - vw / 2,
               y: v.top - a.top + v.height / 2 - vh / 2,
-              scale: (v.height * 1.75) / base,
+              scale: Math.max(v.height * 2.1, v.width * 1.7) / base,
               rotate: 180,
-              opacity: 0.38,
+              opacity: 0.5,
             }
           : { x: 0, y: 0, scale: 0.9, rotate: 180, opacity: 0.1 };
       const home = { x: 0, y: 0, scale: 1, rotate: 0, opacity: 0.16 };
@@ -116,13 +124,18 @@ export function TravelSigil() {
   return (
     <div data-travel aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
       <m.div style={{ x, y, scale, rotate, opacity, "--burst": burst } as MotionStyle} className="relative aspect-square w-[min(130vw,125vh)] shrink-0">
-        {PARTS.map((part) => (
-          <div key={part} className={`sheet sheet-${part} absolute inset-0`}>
-            <div className="sheet-turn">
-              <FormulaSvg mode="hero" prefix={`travel-${part}`} logo={false} className="h-auto w-full" />
+        <m.div style={{ opacity: formula, visibility: formulaShown }} className="absolute inset-0">
+          {PARTS.map((part) => (
+            <div key={part} className={`sheet sheet-${part} absolute inset-0`}>
+              <div className="sheet-turn">
+                <FormulaSvg mode="hero" prefix={`travel-${part}`} logo={false} className="h-auto w-full" />
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </m.div>
+        <m.div style={{ opacity: orbit, visibility: orbitShown }} className="absolute inset-0">
+          <Orrery />
+        </m.div>
       </m.div>
     </div>
   );

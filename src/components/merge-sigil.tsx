@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Clock } from "./big-sigils";
 import { Station } from "./line-sigil";
 import { GlowLogo } from "./logo";
 import { useCaps } from "./providers";
@@ -8,8 +9,8 @@ import { useCaps } from "./providers";
 /**
  * Products to Our story to Join, tied to the scroll (so it also plays backwards).
  * The two sigils behind Products travel to the middle, merge with a flash, and
- * settle in Our story as one sigil around the XPR logo. Going on to Join, that
- * sigil moves behind the business card.
+ * settle in Our story as a clock around the XPR logo. Going on to Join, the two
+ * sigils move behind the business card.
  */
 const SIZE = 600; // drawing size in pixels, scaled to fit each place
 const MEET = 0.55; // share of the way to Our story where the two meet
@@ -43,6 +44,7 @@ export function MergeSigil() {
   const first = useRef<HTMLDivElement>(null);
   const second = useRef<HTMLDivElement>(null);
   const logo = useRef<HTMLDivElement>(null);
+  const clock = useRef<HTMLDivElement>(null);
   const flash = useRef<HTMLDivElement>(null);
   const link = useRef<SVGLineElement>(null);
 
@@ -52,7 +54,7 @@ export function MergeSigil() {
 
     const draw = () => {
       const box = layer.current;
-      if (!box || !places || !first.current || !second.current || !logo.current || !flash.current || !link.current) return;
+      if (!box || !places || !first.current || !second.current || !logo.current || !clock.current || !flash.current || !link.current) return;
       const { tools, story, join, stations, core, card, shows } = places;
       const y = window.scrollY;
       const on = y > tools + 4 && stations.length === 2;
@@ -75,6 +77,9 @@ export function MergeSigil() {
       const land = ease((p - MEET) / (1 - MEET)); // then down into Our story
       const away = ease(q); // and on to Join
 
+      // After the flash the pair becomes the clock of Our story, and splits back out on the way to Join.
+      const timed = ease((p - MEET) / 0.3) * (1 - clamp(q * 2.2));
+
       const pair = [first.current, second.current].map((el, i) => {
         let s = between(stations[i], middle, come);
         s = between(s, core, land);
@@ -84,7 +89,7 @@ export function MergeSigil() {
         // Quarter turns only, so the two squares meet square-on and settle half a step apart (an eight-point star).
         const turn = (i === 0 ? 90 * come : -90 * come + 45 * land) + away * 120;
         const seen = mix(mix(0.5, 0.85, come), shows ? 0.75 : 0.18, land);
-        put(el, s, turn, mix(seen, 0.38, away));
+        put(el, s, turn, mix(seen, 0.38, away) * (1 - timed));
         return s;
       });
 
@@ -100,7 +105,9 @@ export function MergeSigil() {
       put(flash.current, { ...middle, d: middle.d * (0.7 + ring * 1.1) }, 0, ring > 0 && ring < 1 ? (1 - ring) * 0.9 : 0);
 
       const home = pair[0];
-      put(logo.current, home, 0, shows ? ease((p - MEET) / 0.3) * (1 - clamp(q * 2.2)) : 0);
+      put(logo.current, home, 0, shows ? timed : 0);
+      put(clock.current, home, 0, timed * (shows ? 0.85 : 0.18));
+      clock.current.style.visibility = timed > 0.01 ? "inherit" : "hidden";
     };
 
     const measure = () => {
@@ -159,6 +166,9 @@ export function MergeSigil() {
       </div>
       <div ref={second} className={piece} style={sized}>
         <Sheets delay={0.8} />
+      </div>
+      <div ref={clock} className={piece} style={sized}>
+        <Clock />
       </div>
       <div ref={logo} className={piece} style={sized}>
         <div className="absolute left-[38%] top-[41%] aspect-[720/541] w-[24%]">

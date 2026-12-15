@@ -20,7 +20,7 @@ export function AboutSection() {
       <SectionHead id="about-title" label={about.label} title={about.title} sub={about.sub} />
 
       <div className="screen-body">
-        <div className="grid items-center gap-6 lg:grid-cols-[1.35fr_1fr] lg:gap-10">
+        <div className="grid items-center gap-6 lg:grid-cols-[1fr_1.35fr] lg:gap-10">
           <div className="flex flex-col">
             {/* The goal on top, with lines running down to the branches that work toward it */}
             <m.div {...rise(0)} className="relative overflow-hidden border border-gold bg-gradient-to-br from-violet/30 via-panel to-panel p-5 text-center shadow-[0_0_44px_rgba(168,92,255,0.25)]">
@@ -64,12 +64,12 @@ export function AboutSection() {
           </div>
 
           <m.div
-            initial={{ opacity: 0, x: 30 }}
+            initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={seen}
             transition={{ delay: 0.25, duration: 0.5 }}
             id="about-visual"
-            className="self-center border border-gold/40 bg-panel/75 p-1.5 shadow-[0_0_60px_rgba(168,92,255,0.18)]"
+            className="self-center lg:order-first border border-gold/40 bg-panel/75 p-1.5 shadow-[0_0_60px_rgba(168,92,255,0.18)]"
           >
             <div className="border border-gold/25">
               <div className="flex items-center gap-3 border-b border-gold/60 bg-gradient-to-r from-violet/25 to-transparent px-5 py-3">
