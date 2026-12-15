@@ -556,6 +556,21 @@ html[data-brand="flying"] #brand-mark {
   transform: scale(calc(1 - var(--burst, 0) * 0.45)) rotate(calc(var(--burst, 0) * 135deg));
 }
 
+/* A slide that is off screen stops its running details */
+main > section[data-off] *,
+main > section[data-off] *::before,
+main > section[data-off] *::after {
+  animation-play-state: paused !important;
+}
+
+/* Clock and planets: each moving part is its own flat layer, kept ready on the GPU */
+.big-sheet {
+  will-change: transform;
+}
+html.phone .big-turn {
+  animation: none !important;
+}
+
 /* Products: an exploded plate stack, floating */
 .stack {
   transform-style: preserve-3d;

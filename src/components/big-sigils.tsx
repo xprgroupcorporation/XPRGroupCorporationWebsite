@@ -16,9 +16,10 @@ const diamond = (x: number, y: number, r: number) => `M${x} ${y - r}L${x + r} ${
 const ring = (n: number) => Array.from({ length: n }, (_, i) => (i * 360) / n);
 const line = (r0: number, r1: number, deg: number) => `M${pt(300, 300, r0, deg).join(" ")}L${pt(300, 300, r1, deg).join(" ")}`;
 
-function Sheet({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+function Sheet({ children, style, still }: { children: ReactNode; style?: CSSProperties; still?: boolean }) {
+  // big-turn sheets stand still on phones (see globals.css); the ticking second hand does not
   return (
-    <div className="absolute inset-0" style={style}>
+    <div className={`big-sheet absolute inset-0 ${style && !still ? "big-turn" : ""}`} style={style}>
       <svg viewBox="0 0 600 600" className="h-full w-full overflow-visible" fill="none" aria-hidden="true">
         {children}
       </svg>
@@ -61,7 +62,7 @@ export function Clock() {
           <path d="M295 300L300 90L305 300Z" fill={LILAC} />
         </g>
       </Sheet>
-      <Sheet style={turn(60, "steps(60)")}>
+      <Sheet style={turn(60, "steps(60)")} still>
         <path d="M300 372V64" stroke={VIOLET} strokeWidth="3" />
         <path d={diamond(300, 64, 11)} fill={VIOLET} />
         <path d={diamond(300, 372, 9)} fill={VIOLET} />

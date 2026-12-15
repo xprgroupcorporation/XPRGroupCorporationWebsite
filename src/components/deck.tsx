@@ -13,6 +13,15 @@ const SWIPE = 24; // finger travel before a page turns
 const TOUCH_DURATION = 600; // a swipe should answer faster than the wheel
 
 export function Deck() {
+  // Slides out of sight stop their running details (css: [data-off]), so only the slide in view costs anything.
+  useEffect(() => {
+    const seen = new IntersectionObserver((list) => {
+      for (const e of list) (e.target as HTMLElement).toggleAttribute("data-off", !e.isIntersecting);
+    });
+    document.querySelectorAll("main > section").forEach((s) => seen.observe(s));
+    return () => seen.disconnect();
+  }, []);
+
   useEffect(() => {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (still) return;

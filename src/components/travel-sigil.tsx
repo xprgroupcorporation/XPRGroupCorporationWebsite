@@ -39,8 +39,9 @@ export function TravelSigil() {
   const formulaTurn = useTransform(swap, (s) => s * 120);
   const orbitScale = useTransform(swap, (s) => 1.8 - s * 0.8);
   const orbitTurn = useTransform(swap, (s) => (s - 1) * 120);
-  const formulaShown = useTransform(swap, (s) => (s < 0.99 ? "visible" : "hidden"));
-  const orbitShown = useTransform(swap, (s) => (s > 0.01 ? "visible" : "hidden"));
+  // Whichever is out of sight is switched off, so its layers stop turning and cost nothing.
+  const formulaShown = useTransform(swap, (s) => (s < 0.99 ? "block" : "none"));
+  const orbitShown = useTransform(swap, (s) => (s > 0.01 ? "block" : "none"));
 
   const apply = useCallback(
     (top: number) => {
@@ -135,7 +136,7 @@ export function TravelSigil() {
   return (
     <div data-travel aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
       <m.div style={{ x, y, scale, rotate, opacity, "--burst": burst } as MotionStyle} className="relative aspect-square w-[min(130vw,125vh)] shrink-0">
-        <m.div style={{ opacity: formula, scale: formulaScale, rotate: formulaTurn, visibility: formulaShown }} className="absolute inset-0">
+        <m.div style={{ opacity: formula, scale: formulaScale, rotate: formulaTurn, display: formulaShown }} className="absolute inset-0">
           {PARTS.map((part) => (
             <div key={part} className={`sheet sheet-${part} absolute inset-0`}>
               <div className="sheet-turn">
@@ -144,7 +145,7 @@ export function TravelSigil() {
             </div>
           ))}
         </m.div>
-        <m.div style={{ opacity: swap, scale: orbitScale, rotate: orbitTurn, visibility: orbitShown }} className="absolute inset-0">
+        <m.div style={{ opacity: swap, scale: orbitScale, rotate: orbitTurn, display: orbitShown }} className="absolute inset-0">
           <Orrery />
         </m.div>
       </m.div>

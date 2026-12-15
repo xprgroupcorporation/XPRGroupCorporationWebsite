@@ -107,7 +107,7 @@ export function MergeSigil() {
       const home = pair[0];
       put(logo.current, home, 0, shows ? timed : 0);
       put(clock.current, { ...home, d: home.d * 1.8 }, 0, timed * (shows ? 0.32 : 0.14));
-      clock.current.style.visibility = timed > 0.01 ? "inherit" : "hidden";
+      clock.current.style.display = timed > 0.01 ? "block" : "none";
     };
 
     const measure = () => {
@@ -167,7 +167,7 @@ export function MergeSigil() {
       <div ref={second} className={piece} style={sized}>
         <Sheets delay={0.8} />
       </div>
-      <div ref={clock} className={piece} style={sized}>
+      <div ref={clock} className={piece} style={{ ...sized, display: "none" }}>
         <Clock />
       </div>
       <div ref={logo} className={piece} style={sized}>
