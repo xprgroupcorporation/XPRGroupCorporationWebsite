@@ -9,7 +9,7 @@ import { useCaps } from "./providers";
 /**
  * Products to Our story to Join, tied to the scroll (so it also plays backwards).
  * The two sigils behind Products travel to the middle, merge with a flash, and
- * settle in Our story as a clock around the XPR logo. Going on to Join, the two
+ * settle in Our story as a big faint clock behind the XPR logo. Going on to Join, the two
  * sigils move behind the business card.
  */
 const SIZE = 600; // drawing size in pixels, scaled to fit each place
@@ -106,7 +106,7 @@ export function MergeSigil() {
 
       const home = pair[0];
       put(logo.current, home, 0, shows ? timed : 0);
-      put(clock.current, home, 0, timed * (shows ? 0.85 : 0.18));
+      put(clock.current, { ...home, d: home.d * 1.8 }, 0, timed * (shows ? 0.32 : 0.14));
       clock.current.style.visibility = timed > 0.01 ? "inherit" : "hidden";
     };
 

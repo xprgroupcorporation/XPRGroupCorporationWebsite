@@ -36,14 +36,20 @@ export function LockOn() {
   const [run, setRun] = useState(0);
   const [live, setLive] = useState(false);
 
-  // Fires once each time the page scrolls down out of "What we make".
+  // Fires once each time the page scrolls down out of "What we make". Scrolling on
+  // past Products drops it at once, so it never plays over the next slide.
   useMotionValueEvent(scrollY, "change", (y) => {
     const from = scrollY.getPrevious() ?? y;
     const make = document.getElementById("make");
     const tools = document.getElementById("tools");
     if (reduced || !make || !tools || y - from > window.innerHeight * 1.05) return;
     const line = make.offsetTop + (tools.offsetTop - make.offsetTop) * 0.18;
-    if (from < line && y >= line) {
+    const past = tools.offsetTop + 8;
+    const to = Number(document.documentElement.dataset.to ?? y);
+    if (y > past) {
+      hold(false);
+      setLive(false);
+    } else if (from < line && y >= line && to <= past) {
       hold(true);
       setRun((n) => n + 1);
       setLive(true);

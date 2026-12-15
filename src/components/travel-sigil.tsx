@@ -62,12 +62,13 @@ export function TravelSigil() {
       const el = (id: string) => document.getElementById(id);
       const about = el("about");
       const visual = el("about-visual");
+      const goal = el("about-goal");
       const make = el("make");
       const map = el("make-map");
       const tools = el("tools");
       const story = el("story");
       const join = el("join");
-      if (!about || !visual || !make || !map || !tools || !story || !join) return;
+      if (!about || !visual || !goal || !make || !map || !tools || !story || !join) return;
 
       const vw = document.documentElement.clientWidth;
       const vh = window.innerHeight;
@@ -83,17 +84,18 @@ export function TravelSigil() {
         rotate: 270,
         opacity: 0.16,
       };
-      // On wide screens the planets circle the company profile.
+      // On wide screens the planets sit on the right, circling the goal and its branches.
       const a = about.getBoundingClientRect();
       const v = visual.getBoundingClientRect();
+      const g = goal.getBoundingClientRect();
       const onAbout =
         vw >= 1024
           ? {
-              x: v.left + v.width / 2 - vw / 2,
-              y: v.top - a.top + v.height / 2 - vh / 2,
+              x: g.left + g.width / 2 - vw / 2,
+              y: g.top - a.top + g.height / 2 - vh / 2,
               scale: Math.max(v.height * 2.1, v.width * 1.7) / base,
               rotate: 180,
-              opacity: 0.5,
+              opacity: 0.3,
             }
           : { x: 0, y: 0, scale: 0.9, rotate: 180, opacity: 0.1 };
       const home = { x: 0, y: 0, scale: 1, rotate: 0, opacity: 0.16 };

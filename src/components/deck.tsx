@@ -34,13 +34,18 @@ export function Deck() {
       if (Math.abs(target - from) < 2) return;
       cancelAnimationFrame(raf);
       moving = true;
+      // Where this glide ends, so LockOn can stay quiet when Products is only passed through.
+      document.documentElement.dataset.to = String(target);
       const start = performance.now();
       const step = (now: number) => {
         const t = Math.min(Math.max((now - start) / duration, 0), 1);
         const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         window.scrollTo(0, from + (target - from) * e);
         if (t < 1) raf = requestAnimationFrame(step);
-        else moving = false;
+        else {
+          moving = false;
+          delete document.documentElement.dataset.to;
+        }
       };
       raf = requestAnimationFrame(step);
     };
@@ -156,6 +161,7 @@ export function Deck() {
       resizing = true;
       cancelAnimationFrame(raf);
       moving = false;
+      delete document.documentElement.dataset.to;
       clearTimeout(settle);
       settle = setTimeout(() => {
         const el = slides()[slide];

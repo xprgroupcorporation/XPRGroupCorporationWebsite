@@ -21,7 +21,7 @@ export function AboutSection() {
 
       <div className="screen-body">
         <div className="grid items-center gap-6 lg:grid-cols-[1fr_1.35fr] lg:gap-10">
-          <div className="flex flex-col">
+          <div id="about-goal" className="flex flex-col">
             {/* The goal on top, with lines running down to the branches that work toward it */}
             <m.div {...rise(0)} className="relative overflow-hidden border border-gold bg-gradient-to-br from-violet/30 via-panel to-panel p-5 text-center shadow-[0_0_44px_rgba(168,92,255,0.25)]">
               <Seal turn={0} />
