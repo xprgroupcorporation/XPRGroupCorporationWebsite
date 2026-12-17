@@ -141,7 +141,17 @@ export function ProductDetails({ item, start = 0, onClose }: { item: Tool; start
           <p className="font-body text-xs uppercase tracking-[0.3em] text-gold">{item.status}</p>
           <h3 className="mt-1 pr-8 font-display text-3xl leading-tight text-bone">{item.name}</h3>
           <p className="mt-3 text-sm leading-relaxed text-bone/85">{about}</p>
-          <ul className="mt-4 space-y-3">
+          <div className="mt-4 flex flex-wrap gap-3">
+            {item.site ? (
+              <Button href={item.site.href} variant="gold">
+                {item.site.label}
+              </Button>
+            ) : null}
+            <Button href={item.button.href} variant="lilac">
+              {item.button.label}
+            </Button>
+          </div>
+          <ul className="mt-5 space-y-3">
             {points.map((p) => (
               <li key={p.title} className="border-l-2 border-violet pl-3">
                 <p className="font-body text-xs uppercase tracking-[0.2em] text-lilac">{p.title}</p>
@@ -150,11 +160,6 @@ export function ProductDetails({ item, start = 0, onClose }: { item: Tool; start
             ))}
           </ul>
           {note ? <p className="mt-4 text-xs text-mute">{note}</p> : null}
-          <div className="mt-5">
-            <Button href={item.button.href} variant="lilac">
-              {item.button.label}
-            </Button>
-          </div>
         </div>
       </m.div>
       {/* Outside the scrolling panel, so it stays put on small screens */}

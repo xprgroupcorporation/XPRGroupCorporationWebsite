@@ -118,6 +118,22 @@ export function ToolsSection() {
               <h3 className="mt-2 font-display text-3xl font-medium leading-tight text-bone lg:text-[2.6rem]">{item.name}</h3>
               <p className="mt-1 text-lilac">{item.tagline === item.benefit ? "" : item.tagline}</p>
               <p className="mt-2 max-w-md text-bone/75">{item.benefit}</p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+                {item.site ? (
+                  <Button href={item.site.href} variant="gold">
+                    {item.site.label}
+                  </Button>
+                ) : null}
+                <Button href={item.button.href} variant={item.versions.length ? "ghost" : "lilac"}>
+                  {item.button.label}
+                </Button>
+                {item.versions.map((v) => (
+                  <p key={v.label} className="font-body">
+                    <span className="block text-[10px] uppercase tracking-[0.25em] text-mute">{v.label}</span>
+                    <span className="text-lg text-gold-hi">{v.value}</span>
+                  </p>
+                ))}
+              </div>
               {item.features.length ? (
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {item.features.map((f) => (
@@ -150,17 +166,6 @@ export function ToolsSection() {
                 .map((a) => (
                   <PreviewBar key={a.id} track={a.track} src={a.preview} active={inView} onPlaying={setPlaying} />
                 ))}
-              <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3">
-                <Button href={item.button.href} variant={item.versions.length ? "ghost" : "lilac"}>
-                  {item.button.label}
-                </Button>
-                {item.versions.map((v) => (
-                  <p key={v.label} className="font-body">
-                    <span className="block text-[10px] uppercase tracking-[0.25em] text-mute">{v.label}</span>
-                    <span className="text-lg text-gold-hi">{v.value}</span>
-                  </p>
-                ))}
-              </div>
             </m.div>
 
           <div className={`relative ${side ? "order-2 pt-10" : "stack-room order-1 pt-28"}`}>

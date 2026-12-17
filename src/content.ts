@@ -181,6 +181,8 @@ export type Tool = {
     gallery: { src: string; caption: string; /** Draws a diagram in code instead of a picture. */ diagram?: "mas-flow" | "mas-addons" }[];
   };
   versions: { label: string; value: string }[];
+  /** A second button, shown first: the product's own website or one it is built on. */
+  site?: { label: string; href: string };
   status: string;
   button: { label: string; href: string };
   locked?: boolean;
@@ -232,6 +234,7 @@ export const tools = {
         { label: "Plugin", value: "v0.9.0L" },
       ],
       status: "Test Release",
+      site: { label: "Website", href: links.masSite },
       button: { label: "GitHub", href: links.masFramework },
       details: {
         about:
@@ -293,6 +296,7 @@ export const tools = {
       benefit: "Swing on grappling gear and take down giants with your team.",
       problem: "",
       features: ["Physics-based grappling", "Gear you can build", "Built on MAS Framework"],
+      site: { label: "MAS website", href: links.masSite },
       versions: [{ label: "Alpha", value: "v3.4.0" }],
       status: "Open Alpha",
       button: { label: "Play on Roblox", href: "https://www.roblox.com/games/126459694544898/AOT-New-Hope-V3" },
@@ -332,6 +336,7 @@ export const tools = {
       benefit: "Wake in an abandoned school with a light you don't remember picking up.",
       problem: "",
       features: ["Dark 3D in black and white", "Choices change the ending", "Built on MAS Framework"],
+      site: { label: "MAS website", href: links.masSite },
       versions: [],
       status: "Demo",
       button: { label: "Play the demo", href: "https://www.roblox.com/games/116698135406805/Shattered-Memory" },
