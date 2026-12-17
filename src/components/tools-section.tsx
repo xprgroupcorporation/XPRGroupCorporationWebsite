@@ -2,7 +2,7 @@
 
 import { m, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { albums, campEvent, tools, type Tool } from "@/content";
+import { albums, campEvent, masAddons, tools, type Tool } from "@/content";
 import { Collectible } from "./collectible";
 import { LineSigil } from "./line-sigil";
 import { PreviewBar } from "./preview-bar";
@@ -38,6 +38,7 @@ export function ToolsSection() {
   const side = useSideways();
   const inView = useInView(ref, { amount: 0.6 });
   const [open, setOpen] = useState<Tool | null>(null);
+  const [openAt, setOpenAt] = useState(0); // which picture the details start on
   const [playing, setPlaying] = useState(false);
 
   const inFilter = (id: string, category: string) => id === "all" || category === id;
@@ -126,6 +127,23 @@ export function ToolsSection() {
                   ))}
                 </ul>
               ) : null}
+              {item.id === "mas" ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenAt(item.details?.gallery.findIndex((g) => "diagram" in g && g.diagram === "mas-addons") ?? 0);
+                    setOpen(item);
+                  }}
+                  className="group mt-3 flex items-center gap-3 border border-gold/50 bg-gradient-to-r from-violet/25 to-panel/80 px-3 py-2 text-left transition-colors hover:border-gold-hi"
+                >
+                  <span aria-hidden="true" className="text-lg text-gold-hi">✦</span>
+                  <span>
+                    <span className="block text-[10px] uppercase tracking-[0.25em] text-gold">{masAddons.label}</span>
+                    <span className="block text-sm text-bone">{masAddons.items.length} add-ons, separate downloads</span>
+                  </span>
+                  <span aria-hidden="true" className="text-lilac transition-transform group-hover:translate-x-1">›</span>
+                </button>
+              ) : null}
               {item.id === "camp" && campEvent.live ? <EventBar /> : null}
               {albums
                 .filter((a) => a.id === item.id)
@@ -146,7 +164,7 @@ export function ToolsSection() {
             </m.div>
 
           <div className={`relative ${side ? "order-2 pt-10" : "stack-room order-1 pt-28"}`}>
-            <Stack item={item} onOpen={item.details ? () => setOpen(item) : undefined} />
+            <Stack item={item} onOpen={item.details ? () => { setOpenAt(0); setOpen(item); } : undefined} />
           </div>
 
           {/* On wide screens the wheel takes the whole right side of the screen */}
@@ -155,7 +173,7 @@ export function ToolsSection() {
           </div>
         </div>
       </div>
-      {open ? <ProductDetails item={open} onClose={() => setOpen(null)} /> : null}
+      {open ? <ProductDetails item={open} start={openAt} onClose={() => setOpen(null)} /> : null}
     </section>
   );
 }

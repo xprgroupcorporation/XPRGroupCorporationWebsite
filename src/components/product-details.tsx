@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { m } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { MasAddons } from "./mas-addons";
 import { MasFlow } from "./mas-flow";
 import { createPortal } from "react-dom";
 import type { Tool } from "@/content";
@@ -12,9 +13,9 @@ import { Button } from "./ui";
  * Full view of one product: big picture, thumbnails and the longer story.
  * It has role="dialog", so the slide paging (deck.tsx) pauses while it is open.
  */
-export function ProductDetails({ item, onClose }: { item: Tool; onClose: () => void }) {
+export function ProductDetails({ item, start = 0, onClose }: { item: Tool; start?: number; onClose: () => void }) {
   const { about, points, note, gallery } = item.details!;
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(start);
   const panel = useRef<HTMLDivElement>(null);
   const shut = useRef<HTMLButtonElement>(null);
   const close = useRef(onClose);
@@ -77,8 +78,12 @@ export function ProductDetails({ item, onClose }: { item: Tool; onClose: () => v
 
         {shots ? (
         <div className="flex min-h-0 min-w-0 flex-col gap-2 bg-ink p-3">
-          <div className="relative aspect-video min-h-0 lg:aspect-auto lg:flex-1">
-            {gallery[at].diagram ? (
+          <div className={`relative min-h-0 lg:aspect-auto lg:flex-1 ${gallery[at].diagram === "mas-addons" ? "h-[30rem] lg:h-auto" : "aspect-video"}`}>
+            {gallery[at].diagram === "mas-addons" ? (
+              <div className="absolute inset-0 overflow-y-auto overscroll-contain">
+                <MasAddons />
+              </div>
+            ) : gallery[at].diagram ? (
               <m.div key={gallery[at].caption} className="absolute inset-0 p-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <MasFlow />
               </m.div>
@@ -117,7 +122,7 @@ export function ProductDetails({ item, onClose }: { item: Tool; onClose: () => v
                   className={`block h-14 w-20 border transition-opacity ${i === at ? "border-gold-hi" : "border-line opacity-50 hover:opacity-100"}`}
                 >
                   {g.diagram ? (
-                    <span className="flex h-full w-full items-center justify-center bg-panel font-body text-[10px] uppercase tracking-[0.2em] text-gold">Flow</span>
+                    <span className="flex h-full w-full items-center justify-center bg-panel font-body text-[10px] uppercase tracking-[0.2em] text-gold">{g.diagram === "mas-addons" ? "Add-ons" : "Flow"}</span>
                   ) : (
                     <img src={g.src} alt="" loading="lazy" className="h-full w-full object-cover" />
                   )}

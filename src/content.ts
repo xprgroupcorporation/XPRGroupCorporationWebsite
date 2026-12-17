@@ -3,6 +3,24 @@
  * Keep every line at 12 words or fewer.
  */
 
+/** Add-ons for MAS. Separate downloads, not part of the framework, none released yet. */
+export const masAddons = {
+  label: "Optional · Work in progress",
+  title: "Add a whole system.",
+  sub: "Separate downloads. MAS works fine without any of them.",
+  note: "In development. Screenshots and downloads will come later.",
+  items: [
+    { id: "simulator", name: "SimulatorKit", text: "Taps, upgrades, worlds, rebirths, daily rewards." },
+    { id: "tycoon", name: "TycoonKit", text: "Plots, droppers, conveyors, upgraders, buy buttons." },
+    { id: "pet", name: "PetKit", text: "Eggs with odds, inventory, pets that follow you." },
+    { id: "farm", name: "FarmKit", text: "Seeds, growing, harvesting, selling." },
+    { id: "hangout", name: "HangoutKit", text: "Claimable houses, roles, teleport menu." },
+    { id: "rpg", name: "RPGKit", text: "Mobs, melee, XP, levels, gold." },
+    { id: "fps", name: "FPSKit", text: "Guns, reload, aim, hitmarkers, kill feed, teams." },
+    { id: "projectile", name: "ProjectileService", text: "Bullets, hit detection, damage falloff, explosions." },
+  ],
+};
+
 export const links = {
   github: "https://github.com/xprgroupcorporation",
   youtube: "https://youtube.com/@XPR_Studio",
@@ -160,7 +178,7 @@ export type Tool = {
     about: string;
     points: { title: string; text: string }[];
     note?: string;
-    gallery: { src: string; caption: string; /** Draws a diagram in code instead of a picture. */ diagram?: "mas-flow" }[];
+    gallery: { src: string; caption: string; /** Draws a diagram in code instead of a picture. */ diagram?: "mas-flow" | "mas-addons" }[];
   };
   versions: { label: string; value: string }[];
   status: string;
@@ -230,6 +248,7 @@ export const tools = {
           { src: "/assets/mas-logo.webp", caption: "MAS Framework logo" },
           { src: "/assets/mas/plugin.webp", caption: "MAS Framework Tool Lite, the Studio plugin" },
           { src: "", caption: "How MAS starts a game", diagram: "mas-flow" },
+          { src: "", caption: "Optional add-ons (WIP)", diagram: "mas-addons" },
           { src: "/assets/shattered/codebase.webp", caption: "Code structure in Shattered Memories" },
         ],
       },

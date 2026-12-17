@@ -40,13 +40,13 @@ export const metadata: Metadata = {
     locale: "en",
     url: `${siteUrl}/`,
     // Built from the XPR logo. Replace public/og.png with a final 1200x630 design if you like.
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: site.ogAlt }],
+    images: [{ url: "/og.png?v=2", width: 1200, height: 630, alt: site.ogAlt }],
   },
   twitter: {
     card: "summary_large_image",
     title: site.title,
     description: site.description,
-    images: ["/og.png"],
+    images: ["/og.png?v=2"],
   },
   robots: { index: true, follow: true },
 };
