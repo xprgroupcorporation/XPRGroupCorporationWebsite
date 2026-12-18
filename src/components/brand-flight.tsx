@@ -41,28 +41,58 @@ export function BrandFlight() {
     if (reduced) return;
     const root = document.documentElement;
 
-    const update = () => {
-      const fly = layer.current;
+    // Positions are measured once (and again on resize or when a flight starts), not on every scroll
+    // event: measuring in the middle of writing styles made the logo stutter.
+    type Measure = {
+      from: ReturnType<typeof pageBox>;
+      to: DOMRect;
+      head: ReturnType<typeof pageBox>;
+      end: DOMRect;
+      top: number;
+    };
+    let m: Measure | null = null;
+    let was = false;
+    let raf = 0;
+
+    const measure = (): Measure | null => {
       const next = document.getElementById("about");
       const heroLogo = document.getElementById("hero-logo");
       const title = document.getElementById("hero-title");
       const mark = document.getElementById("brand-mark");
       const markLogo = mark?.querySelector("img");
       const markName = mark?.querySelector("span");
-      if (!fly || !next || !heroLogo || !title || !markLogo || !markName) return;
+      if (!next || !heroLogo || !title || !markLogo || !markName) return null;
+      return {
+        from: pageBox(heroLogo),
+        to: markLogo.getBoundingClientRect(),
+        head: pageBox(title),
+        end: markName.getBoundingClientRect(),
+        top: next.offsetTop,
+      };
+    };
 
-      const p = Math.min(Math.max(window.scrollY / next.offsetTop, 0), 1);
+    const update = () => {
+      raf = 0;
+      const fly = layer.current;
+      if (!fly) return;
+      if (!m) m = measure();
+      if (!m) return;
+
+      const p = Math.min(Math.max(window.scrollY / m.top, 0), 1);
       const flying = p > 0.004 && p < 0.996 && !root.classList.contains("intro-lock");
-      fly.style.visibility = flying ? "visible" : "hidden";
-      if (flying) root.dataset.brand = "flying";
-      else delete root.dataset.brand;
+      if (flying !== was) {
+        was = flying;
+        if (flying) m = measure() ?? m; // fresh numbers as a flight begins
+        fly.style.visibility = flying ? "visible" : "hidden";
+        if (flying) root.dataset.brand = "flying";
+        else delete root.dataset.brand;
+      }
       if (!flying || !logo.current || !glow.current || !big.current || !small.current) return;
 
       // Solid at the start, as faint as the corner mark at the end.
       fly.style.opacity = String(mix(1, 0.4, p));
 
-      const from = pageBox(heroLogo);
-      const to = markLogo.getBoundingClientRect();
+      const { from, to, head, end } = m;
       const x = mix(from.left, to.left, p);
       const y = mix(from.top, to.top, p);
       const w = mix(from.width, to.width, p);
@@ -72,9 +102,7 @@ export function BrandFlight() {
       logo.current.style.transform = `translate(${x}px, ${y}px) scale(${w / from.width})`;
 
       // The hero name is SVG text: 1072 units wide, starting 36 units in.
-      const head = pageBox(title);
       const unit = head.width / 1072;
-      const end = markName.getBoundingClientRect();
       const width = mix(1030 * unit, end.width, p);
       // It stays under the logo, slides out to the right, then rises beside it.
       const out = ease((p - 0.25) / 0.45);
@@ -91,12 +119,23 @@ export function BrandFlight() {
       small.current.style.opacity = String(swap);
     };
 
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    const remeasure = () => {
+      m = null;
+      queue();
+    };
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", remeasure);
+    const ro = new ResizeObserver(remeasure);
+    ro.observe(document.body);
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", remeasure);
       delete root.dataset.brand;
     };
   }, [reduced]);

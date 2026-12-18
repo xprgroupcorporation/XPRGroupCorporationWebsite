@@ -441,11 +441,7 @@ html.intro-lock:not(.intro-assemble) .asm {
   opacity: 0;
   transform: var(--from, none);
 }
-/* The flying logo and sigil stand in until they land */
-html.intro-lock #hero-logo,
-html.intro-lock [data-travel] {
-  opacity: 0;
-}
+/* The intro cover hides Home until its round opening reveals it, so nothing else needs hiding. */
 
 /* Product slide sigils */
 .station-turn {
@@ -558,16 +554,22 @@ html[data-brand="flying"] #brand-mark {
 
 /* Home layout on wide, tall-enough screens (laid out on the canvas): the logo in the middle of the sigil,
    the name and the button below it. Phones and short windows keep the stacked layout. */
-@media (min-width: 768px) and (min-height: 600px) {
+@media ((min-width: 768px) and (min-height: 600px)), ((max-width: 767px) and (min-height: 500px)) {
   .hero-split {
     display: block;
     position: absolute;
     inset: 0;
   }
+  /* A zero-height row centred on the given line. No transform here: brand-flight.tsx measures
+     positions with offsetTop and offsetLeft, which ignore transforms. */
   .hero-pos {
     position: absolute;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    left: 0;
+    right: 0;
+    height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .hero-pos > * {
     margin-top: 0 !important;
@@ -580,6 +582,19 @@ html[data-brand="flying"] #brand-mark {
   }
   .hero-pos-btn {
     top: 90.5%;
+  }
+}
+
+/* Phones and narrow windows: the logo high in the sigil, the name and button lower down. */
+@media (max-width: 767px) and (min-height: 500px) {
+  .hero-pos-logo {
+    top: 36%;
+  }
+  .hero-pos-title {
+    top: 61%;
+  }
+  .hero-pos-btn {
+    top: 71%;
   }
 }
 
@@ -646,13 +661,18 @@ html.phone .big-turn {
 
 /* Products: an exploded plate stack, floating */
 .stack {
+  --tilt: 58deg;
   transform-style: preserve-3d;
-  transform: rotateX(58deg) rotateZ(45deg);
+  transform: rotateX(var(--tilt)) rotateZ(45deg);
+}
+/* Upright phones are tall, not wide: the plates stand more upright so the diamond is not squashed flat */
+html.phone .stack {
+  --tilt: 26deg;
 }
 /* Undoes the stack's tilt (reverse order) so the picture looks straight at the visitor.
    --up goes from 0 (lying flat like the other plates) to 1 (standing). */
 .stack-face {
-  transform: rotateZ(calc(var(--up, 1) * -45deg)) rotateX(calc(var(--up, 1) * -58deg));
+  transform: rotateZ(calc(var(--up, 1) * -45deg)) rotateX(calc(var(--up, 1) * var(--tilt, 58deg) * -1));
 }
 .stack-float {
   animation: stack-float 5s ease-in-out infinite;

@@ -3,10 +3,11 @@
 import { animate, m, useMotionTemplate, useMotionValue } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { intro } from "@/content";
+import { homeFit } from "@/lib/home-fit";
 import { GlowLogo } from "./logo";
 
-const LEAVE_MS = 1700; // when the opening starts
-const OPEN_MS = 1100; // how long the opening takes
+const LEAVE_MS = 1275; // when the opening starts
+const OPEN_MS = 825; // how long the opening takes
 const END_MS = LEAVE_MS + OPEN_MS + 100; // when the overlay is removed
 
 const GOLD = "#d4af5a";
@@ -78,7 +79,8 @@ export function Intro() {
       cx,
       cy,
       w: r?.width ?? 150,
-      box: Math.min(vw * 1.3, vh * 1.25),
+      // The same size the sigil has on Home, so the drawn rings meet the real ones.
+      box: homeFit(vw, vh).base * homeFit(vw, vh).scale,
       far: Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)),
     });
     setStatus("play");
@@ -100,7 +102,7 @@ export function Intro() {
   useEffect(() => {
     if (!leaving) return;
     const el = document.documentElement;
-    const t = setTimeout(() => el.classList.add("intro-assemble"), 250);
+    const t = setTimeout(() => el.classList.add("intro-assemble"), 190);
     return () => clearTimeout(t);
   }, [leaving]);
 
@@ -117,9 +119,8 @@ export function Intro() {
   if (status === "done") return null;
 
   const playing = status === "play" && spot;
-  // The sigil's size on Home is about this fraction of its box, so the drawn rings meet the real ones.
-  const size = spot ? spot.box * 0.82 : 0;
-  const draw = (delay: number, dur = 0.9) => ({
+    const size = spot ? spot.box : 0;
+  const draw = (delay: number, dur = 0.6) => ({
     initial: { pathLength: 0, opacity: 0 },
     animate: { pathLength: 1, opacity: 1 },
     transition: { delay, duration: dur, ease: [0.4, 0, 0.2, 1] as const },
@@ -148,17 +149,17 @@ export function Intro() {
             className="pointer-events-none absolute overflow-visible"
             style={{ width: size, height: size, left: spot.cx - size / 2, top: spot.cy - size / 2 }}
             animate={{ opacity: leaving ? 0 : 1, scale: leaving ? 1.15 : 1 }}
-            transition={{ duration: 0.6, ease: "easeIn" }}
+            transition={{ duration: 0.45, ease: "easeIn" }}
           >
-            <m.circle r="210" stroke={VIOLET} strokeWidth="4" {...draw(0.35, 1.0)} />
-            <m.circle r="229" stroke={GOLD} strokeWidth="2" {...draw(0.5, 1.0)} />
-            <m.path d="M0 -274L274 0L0 274L-274 0Z" stroke={GOLD} strokeWidth="2.6" {...draw(0.7, 1.0)} />
-            <m.path d="M0 -340L340 0L0 340L-340 0Z" stroke={VIOLET} strokeWidth="2" {...draw(0.9, 1.0)} />
+            <m.circle r="210" stroke={VIOLET} strokeWidth="6" {...draw(0.1, 0.6)} />
+            <m.circle r="229" stroke={GOLD} strokeWidth="3" {...draw(0.2, 0.6)} />
+            <m.path d="M0 -274L274 0L0 274L-274 0Z" stroke={GOLD} strokeWidth="4" {...draw(0.3, 0.65)} />
+            <m.path d="M0 -340L340 0L0 340L-340 0Z" stroke={VIOLET} strokeWidth="3" {...draw(0.4, 0.65)} />
             <g transform="rotate(-16)">
-              <m.ellipse rx="590" ry="205" stroke={LILAC} strokeWidth="2" {...draw(0.8, 1.1)} />
+              <m.ellipse rx="590" ry="205" stroke={LILAC} strokeWidth="4" {...draw(0.3, 0.8)} />
             </g>
             <g transform="rotate(12)">
-              <m.ellipse rx="810" ry="305" stroke={GOLD} strokeWidth="2" {...draw(1.0, 1.1)} />
+              <m.ellipse rx="810" ry="305" stroke={GOLD} strokeWidth="4" {...draw(0.4, 0.8)} />
             </g>
           </m.svg>
 
@@ -167,7 +168,7 @@ export function Intro() {
             <m.div
               initial={{ opacity: 0, scale: 0.72 }}
               animate={leaving ? { opacity: 0, scale: 1 } : { opacity: 1, scale: 1 }}
-              transition={leaving ? { delay: 0.75, duration: 0.35 } : { delay: 0.15, duration: 0.8, ease: "easeOut" }}
+              transition={leaving ? { delay: 0.55, duration: 0.3 } : { delay: 0.05, duration: 0.6, ease: "easeOut" }}
               className="relative aspect-[720/541] w-full"
             >
               <GlowLogo />

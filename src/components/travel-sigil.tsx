@@ -4,6 +4,7 @@ import { type MotionStyle, m, useMotionValue, useMotionValueEvent, useScroll, us
 import { useCallback, useEffect, useRef } from "react";
 import { Orrery } from "./big-sigils";
 import { HomeSigil } from "./home-sigil";
+import { homeFit } from "@/lib/home-fit";
 import { useCaps } from "./providers";
 
 type Key = { at: number; x: number; y: number; scale: number; rotate: number; opacity: number };
@@ -113,15 +114,12 @@ export function TravelSigil() {
       // The middle is clearer than before; the writing orbits are dimmed separately (ringsOpacity).
       // On wide screens the name sits below the sigil (see .hero-pos in globals.css). Shrink the sigil
       // just enough that its orbits stop above the name, whatever the window height.
-      const wide = vw >= 768 && vh >= 600;
-      const reach = 383 * (base / 1350); // lowest point of the orbits below the middle, at scale 1
-      const gap = vh * 0.37 - 65; // from the middle of the sigil to just above the name
-      const fit = wide ? Math.min(1, Math.max(0.55, gap / reach)) : 1;
+      const fit = homeFit(vw, vh);
       const home = { x: 0, y: 0, scale: 1, rotate: 0, opacity: 0.9 };
 
       keys.current = [
         // On Home the middle sits a little higher, around the logo and the name.
-        { at: 0, ...home, y: wide ? -vh * 0.17 : 0, scale: fit },
+        { at: 0, ...home, y: fit.y, scale: fit.scale },
         { at: about.offsetTop, ...onAbout },
         { at: make.offsetTop, ...onMap },
         // Leaving the node map it comes forward to the middle and opens, then hands over to LockOn.
