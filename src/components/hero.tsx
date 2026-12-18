@@ -47,14 +47,14 @@ export function Hero() {
             {site.name}. {hero.words.join(", ")}.
           </span>
           {/* SVG text with textLength keeps both lines exactly the same width. */}
-          <svg viewBox="-36 0 1072 124" aria-hidden="true" className="h-auto w-full fill-current" style={SERIF}>
+          <svg viewBox="-36 0 1072 112" aria-hidden="true" className="h-auto w-full fill-current" style={SERIF}>
             <text className="asm asm-left hero-name" x="0" y="62" fontSize="66" fontWeight="700" textLength="1000" lengthAdjust="spacing">
               {site.name.replace("™", "").toUpperCase()}
             </text>
             <text className="asm asm-left hero-name" x="1004" y="30" fontSize="22" fontWeight="700">
               ™
             </text>
-            <text className="asm asm-right" x="0" y="112" fontSize="34" textLength="1000" lengthAdjust="spacing">
+            <text className="asm asm-right" x="0" y="98" fontSize="34" textLength="1000" lengthAdjust="spacing">
               {hero.words.join(" • ")}
             </text>
           </svg>

@@ -75,13 +75,13 @@ const RAMP: [number, number][] = [
   [1, 1],
 ];
 
-function Ramp({ id, tilt, color }: { id: string; tilt: number; color: string }) {
+function Ramp({ id, tilt, color, k = 1 }: { id: string; tilt: number; color: string; k?: number }) {
   const r = (tilt * Math.PI) / 180;
   const h = 330;
   return (
     <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={f(h * Math.sin(r))} y1={f(-h * Math.cos(r))} x2={f(-h * Math.sin(r))} y2={f(h * Math.cos(r))}>
       {RAMP.map(([o, a]) => (
-        <stop key={o} offset={o} stopColor={color} stopOpacity={a} />
+        <stop key={o} offset={o} stopColor={color} stopOpacity={a * k} />
       ))}
     </linearGradient>
   );
@@ -95,6 +95,7 @@ const SPEED = 30; // units a second
 function Rings({ o, n, move }: { o: Orbit; n: number; move: boolean }) {
   const lineId = `hs-l${n}`;
   const textId = `hs-t${n}`;
+  const backId = `hs-b${n}`;
   const halves = [
     { key: "back", pts: ellipse(o.rx, o.ry, o.tilt, Math.PI, 2 * Math.PI) }, // over the top, left to right
     { key: "front", pts: ellipse(o.rx, o.ry, o.tilt, Math.PI, 0) }, // along the bottom, left to right
@@ -108,6 +109,8 @@ function Rings({ o, n, move }: { o: Orbit; n: number; move: boolean }) {
       <defs>
         <Ramp id={lineId} tilt={o.tilt} color={o.line} />
         <Ramp id={textId} tilt={o.tilt} color={o.text} />
+        {/* A dark backing, so the middle sigil behind a ring does not show through its writing */}
+        <Ramp id={backId} tilt={o.tilt} color={INK} k={0.8} />
       </defs>
       {halves.map((h) =>
         bands.map((b) => {
@@ -122,6 +125,11 @@ function Rings({ o, n, move }: { o: Orbit; n: number; move: boolean }) {
           const dir = h.key === "front" ? [0, -period] : [-period, 0];
           return (
             <g key={id}>
+              <path
+                d={`${d(shift(h.pts, b.off - 9))}${d(shift(h.pts, b.off + 9).reverse()).replace(/^M/, "L")}Z`}
+                fill={`url(#${backId})`}
+                stroke="none"
+              />
               <path d={d(shift(h.pts, b.off - 9))} stroke={`url(#${lineId})`} strokeWidth="0.9" />
               <path d={d(shift(h.pts, b.off + 9))} stroke={`url(#${lineId})`} strokeWidth="0.9" />
               <path id={id} d={d(run)} />
