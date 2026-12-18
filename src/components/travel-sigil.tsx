@@ -115,7 +115,7 @@ export function TravelSigil() {
       // On wide screens the name sits below the sigil (see .hero-pos in globals.css). Shrink the sigil
       // just enough that its orbits stop above the name, whatever the window height.
       const fit = homeFit(vw, vh);
-      const home = { x: 0, y: 0, scale: 1, rotate: 0, opacity: 0.9 };
+      const home = { x: 0, y: 0, scale: 1, rotate: 0, opacity: vw < 768 ? 1 : 0.9 };
 
       keys.current = [
         // On Home the middle sits a little higher, around the logo and the name.

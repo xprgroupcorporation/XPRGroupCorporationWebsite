@@ -606,6 +606,16 @@ html[data-brand="flying"] #brand-mark {
   }
 }
 
+/* On a phone the whole page is shown small, so the glow behind the logo is made bigger and stronger to match what a computer shows */
+@media (max-width: 767px) {
+  .hero-glow {
+    top: 36%;
+    width: 46rem;
+    height: 46rem;
+    background: radial-gradient(closest-side, rgba(150, 80, 245, 0.55), rgba(140, 70, 230, 0.2) 55%, rgba(140, 70, 230, 0) 100%) !important;
+  }
+}
+
 /* Home sigil: flat sheets, so --burst can pull them apart while it flies and only the sheets move */
 .home-sheet {
   will-change: transform;

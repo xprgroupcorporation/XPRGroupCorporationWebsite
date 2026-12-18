@@ -30,7 +30,7 @@ export function Hero() {
       {/* One soft purple glow behind the logo */}
       <div
         aria-hidden="true"
-        className="asm pointer-events-none absolute left-1/2 top-[38%] -z-10 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[44rem] sm:w-[44rem]"
+        className="asm hero-glow pointer-events-none absolute left-1/2 top-[38%] -z-10 h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full sm:h-[44rem] sm:w-[44rem]"
         style={{ background: "radial-gradient(closest-side, rgba(140,70,230,0.28), rgba(140,70,230,0) 100%)" }}
       />
 
