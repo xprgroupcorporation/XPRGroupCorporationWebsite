@@ -91,6 +91,7 @@ const mapSpot = (): Spot => {
 };
 
 function Sight() {
+  const { small } = useCaps();
   const [targets, setTargets] = useState<Spot[]>([]);
   const [stations, setStations] = useState<Spot[] | null>(null);
   const view = useRef({ w: window.innerWidth, h: window.innerHeight, map: mapSpot() });
@@ -175,26 +176,47 @@ function Sight() {
       </div>
 
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-40 overflow-hidden">
-      {/* Brackets from both sides */}
-      {[-1, 1].map((side) => (
-        <m.div
-          key={side}
-          className="absolute inset-y-0 w-40"
-          style={side < 0 ? { left: 0 } : { right: 0, scaleX: -1 }}
-          initial={{ opacity: 0, x: side * 120 }}
-          animate={{ opacity: [0, 1, 1, 0], x: [side * 120, 0, 0, side * 60] }}
-          transition={{ delay: 0.2, duration: 1.1, times: [0, 0.2, 0.75, 1], ease: "easeOut" }}
-        >
-          <svg viewBox="0 0 80 400" preserveAspectRatio="none" fill="none" className="h-full w-full">
-            <path d="M62 20C14 110 14 290 62 380" stroke={VIOLET} strokeWidth="2" vectorEffect="non-scaling-stroke" />
-            <path d="M74 44C34 124 34 276 74 356" stroke={GOLD} strokeWidth="1" strokeDasharray="3 7" vectorEffect="non-scaling-stroke" />
-            <path d="M6 150L30 200L6 250" stroke={GOLD} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-            {[170, 185, 200, 215, 230].map((y) => (
-              <path key={y} d={`M38 ${y}H52`} stroke="#d8bfff" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-            ))}
-          </svg>
-        </m.div>
-      ))}
+      {/* Brackets close in from both sides. On a tall phone screen they come from the top and bottom instead,
+          so they are not stretched thin. */}
+      {[-1, 1].map((side) =>
+        small ? (
+          <m.div
+            key={side}
+            className="absolute inset-x-0 h-28"
+            style={side < 0 ? { top: 0 } : { bottom: 0, scaleY: -1 }}
+            initial={{ opacity: 0, y: side * 120 }}
+            animate={{ opacity: [0, 1, 1, 0], y: [side * 120, 0, 0, side * 60] }}
+            transition={{ delay: 0.2, duration: 1.1, times: [0, 0.2, 0.75, 1], ease: "easeOut" }}
+          >
+            <svg viewBox="0 0 400 80" preserveAspectRatio="none" fill="none" className="h-full w-full">
+              <path d="M20 62C110 14 290 14 380 62" stroke={VIOLET} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <path d="M44 74C124 34 276 34 356 74" stroke={GOLD} strokeWidth="1" strokeDasharray="3 7" vectorEffect="non-scaling-stroke" />
+              <path d="M150 6L200 30L250 6" stroke={GOLD} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+              {[170, 185, 200, 215, 230].map((x) => (
+                <path key={x} d={`M${x} 38V52`} stroke="#d8bfff" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+              ))}
+            </svg>
+          </m.div>
+        ) : (
+          <m.div
+            key={side}
+            className="absolute inset-y-0 w-40"
+            style={side < 0 ? { left: 0 } : { right: 0, scaleX: -1 }}
+            initial={{ opacity: 0, x: side * 120 }}
+            animate={{ opacity: [0, 1, 1, 0], x: [side * 120, 0, 0, side * 60] }}
+            transition={{ delay: 0.2, duration: 1.1, times: [0, 0.2, 0.75, 1], ease: "easeOut" }}
+          >
+            <svg viewBox="0 0 80 400" preserveAspectRatio="none" fill="none" className="h-full w-full">
+              <path d="M62 20C14 110 14 290 62 380" stroke={VIOLET} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <path d="M74 44C34 124 34 276 74 356" stroke={GOLD} strokeWidth="1" strokeDasharray="3 7" vectorEffect="non-scaling-stroke" />
+              <path d="M6 150L30 200L6 250" stroke={GOLD} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+              {[170, 185, 200, 215, 230].map((y) => (
+                <path key={y} d={`M38 ${y}H52`} stroke="#d8bfff" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+              ))}
+            </svg>
+          </m.div>
+        ),
+      )}
 
       {/* Lock markers, one after another */}
       {targets.map((t, i) => (

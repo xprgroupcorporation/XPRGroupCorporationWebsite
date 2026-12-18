@@ -141,9 +141,20 @@ export function TravelSigil() {
 
   useMotionValueEvent(scrollY, "change", apply);
 
+  // --burst goes on each sheet directly (it is not inherited, see globals.css), so a scroll frame
+  // restyles a handful of sheets instead of every line of the sigil.
+  const box = useRef<HTMLDivElement>(null);
+  const sheets = useRef<HTMLElement[]>([]);
+  useEffect(() => {
+    sheets.current = Array.from(box.current?.querySelectorAll<HTMLElement>(".home-sheet, .sheet") ?? []);
+    const put = (v: number) => sheets.current.forEach((el) => el.style.setProperty("--burst", String(v)));
+    put(burst.get());
+    return burst.on("change", put);
+  }, [burst]);
+
   return (
     <div data-travel aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
-      <m.div style={{ x, y, scale, rotate, opacity, "--burst": burst } as MotionStyle} className="relative aspect-square w-[min(130vw,125vh)] shrink-0">
+      <m.div ref={box} style={{ x, y, scale, rotate, opacity } as MotionStyle} className="relative aspect-square w-[min(130vw,125vh)] shrink-0">
         <m.div style={{ opacity: formula, scale: formulaScale, rotate: formulaTurn, display: formulaShown }} className="absolute inset-0">
           <HomeSigil rings={ringsOpacity} />
         </m.div>

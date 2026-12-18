@@ -223,6 +223,8 @@ export function HomeCore() {
 export function HomeOrbits({ rings }: { rings: MotionValue<number> }) {
   const { reduced, small } = useCaps();
   const move = !reduced && !small;
+  // The two small sigils also go round on phones (cheap); the writing only moves on bigger screens.
+  const planetsMove = !reduced;
   const root = useRef<HTMLDivElement>(null);
   // Once the orbits have faded out they are switched off, so scrolling on from Home costs nothing.
   const shown = useTransform(rings, (v) => (v > 0.01 ? "block" : "none"));
@@ -231,12 +233,12 @@ export function HomeOrbits({ rings }: { rings: MotionValue<number> }) {
   // It stops when the sigil is hidden or the tab is in the background.
   useEffect(() => {
     const box = root.current;
-    if (!move || !box) return;
+    if (!planetsMove || !box) return;
     const planets = Array.from((box.parentElement ?? box).querySelectorAll<SVGGElement>("[data-planet]")).map((el) => {
       const [rx, ry, dur, from] = (el.dataset.planet ?? "").split(" ").map(Number);
       return { el, rx, ry, dur, from };
     });
-    const lines = Array.from(box.querySelectorAll<SVGTextPathElement>("textPath[data-flow]")).map((el) => {
+    const lines = !move ? [] : Array.from(box.querySelectorAll<SVGTextPathElement>("textPath[data-flow]")).map((el) => {
       const [from, to, dur] = (el.dataset.flow ?? "").split(" ").map(Number);
       return { el, from, to, dur };
     });
@@ -244,7 +246,7 @@ export function HomeOrbits({ rings }: { rings: MotionValue<number> }) {
     let last = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      if (now - last < 33 || document.hidden || window.scrollY > 4 || box.getClientRects().length === 0) return; // about 30 a second
+      if (now - last < (small ? 50 : 33) || document.hidden || window.scrollY > 4 || box.getClientRects().length === 0) return; // about 30 a second
       last = now;
       const s = now / 1000;
       for (const l of lines) l.el.setAttribute("startOffset", String(l.from + (l.to - l.from) * ((s / l.dur) % 1)));
@@ -258,7 +260,7 @@ export function HomeOrbits({ rings }: { rings: MotionValue<number> }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [move]);
+  }, [move, planetsMove, small]);
   const sheet = "absolute inset-0";
   const svg = "h-full w-full overflow-visible";
   return (
@@ -281,7 +283,7 @@ export function HomeOrbits({ rings }: { rings: MotionValue<number> }) {
               {[0, 1].map((k) => (
                 <g
                   key={k}
-                  data-planet={move ? `${o.rx} ${o.ry} ${o.dur} ${o.from - (k * o.dur) / 2}` : undefined}
+                  data-planet={planetsMove ? `${o.rx} ${o.ry} ${o.dur} ${o.from - (k * o.dur) / 2}` : undefined}
                   transform={`translate(0 ${k ? -o.ry : o.ry})`}
                 >
                   <Mini size={i === 0 ? 42 : 50} />
