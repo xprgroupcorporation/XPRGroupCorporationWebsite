@@ -3,17 +3,14 @@
 import { type MotionStyle, m, useMotionValue, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { useCallback, useEffect, useRef } from "react";
 import { Orrery } from "./big-sigils";
-import { FormulaSvg } from "./formula";
+import { HomeSigil } from "./home-sigil";
 import { useCaps } from "./providers";
 
 type Key = { at: number; x: number; y: number; scale: number; rotate: number; opacity: number };
 
-// Each layer is drawn once on its own flat sheet; the sheets move, not the lines (see globals.css).
-const PARTS = ["rim", "axes", "outer", "mid", "inner", "lotus"] as const;
-
 /**
  * One sigil behind the whole page. It follows the scroll:
- * big and faint on Home, it turns into planets going round the company
+ * big on Home (clear middle, faint orbits with the tagline and product names), it turns into planets going round the company
  * profile on About, then moves behind the node map, bursts forward into Products,
  * and then leaves Story and Join to MergeSigil.
  */
@@ -39,8 +36,11 @@ export function TravelSigil() {
   const formulaTurn = useTransform(swap, (s) => s * 120);
   const orbitScale = useTransform(swap, (s) => 1.8 - s * 0.8);
   const orbitTurn = useTransform(swap, (s) => (s - 1) * 120);
+  // The orbit rings with writing belong to Home only. They are very faint (the middle stays clear).
+  const rings = useMotionValue(1);
+  const ringsOpacity = useTransform(rings, (v) => v);
   // Whichever is out of sight is switched off, so its layers stop turning and cost nothing.
-  const formulaShown = useTransform(swap, (s) => (s < 0.99 ? "block" : "none"));
+  const formulaShown = useTransform([swap, opacity], ([s, o]: number[]) => (s < 0.99 && o > 0.01 ? "block" : "none"));
   const orbitShown = useTransform(swap, (s) => (s > 0.01 ? "block" : "none"));
 
   const apply = useCallback(
@@ -63,8 +63,10 @@ export function TravelSigil() {
       const planets = i === 0 ? t : i === 1 ? 1 - t : 0;
       orbit.set(reduced ? Math.round(planets) : planets);
       opacity.set(mix(a.opacity, b.opacity) + open * 0.45);
+      // The writing rings melt away over the first part of the way to About (and back), then are switched off.
+      rings.set(i === 0 ? 1 - Math.min(t * 4, 1) : 0);
     },
-    [reduced, x, y, scale, rotate, opacity, burst, orbit],
+    [reduced, x, y, scale, rotate, opacity, burst, orbit, rings],
   );
 
   useEffect(() => {
@@ -108,10 +110,18 @@ export function TravelSigil() {
               opacity: 0.3,
             }
           : { x: 0, y: 0, scale: 0.9, rotate: 180, opacity: 0.1 };
-      const home = { x: 0, y: 0, scale: 1, rotate: 0, opacity: 0.28 };
+      // The middle is clearer than before; the writing orbits are dimmed separately (ringsOpacity).
+      // On wide screens the name sits below the sigil (see .hero-pos in globals.css). Shrink the sigil
+      // just enough that its orbits stop above the name, whatever the window height.
+      const wide = vw >= 768 && vh >= 600;
+      const reach = 383 * (base / 1350); // lowest point of the orbits below the middle, at scale 1
+      const gap = vh * 0.37 - 65; // from the middle of the sigil to just above the name
+      const fit = wide ? Math.min(1, Math.max(0.55, gap / reach)) : 1;
+      const home = { x: 0, y: 0, scale: 1, rotate: 0, opacity: 0.9 };
 
       keys.current = [
-        { at: 0, ...home },
+        // On Home the middle sits a little higher, around the logo and the name.
+        { at: 0, ...home, y: wide ? -vh * 0.17 : 0, scale: fit },
         { at: about.offsetTop, ...onAbout },
         { at: make.offsetTop, ...onMap },
         // Leaving the node map it comes forward to the middle and opens, then hands over to LockOn.
@@ -137,13 +147,7 @@ export function TravelSigil() {
     <div data-travel aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
       <m.div style={{ x, y, scale, rotate, opacity, "--burst": burst } as MotionStyle} className="relative aspect-square w-[min(130vw,125vh)] shrink-0">
         <m.div style={{ opacity: formula, scale: formulaScale, rotate: formulaTurn, display: formulaShown }} className="absolute inset-0">
-          {PARTS.map((part) => (
-            <div key={part} className={`sheet sheet-${part} absolute inset-0`}>
-              <div className="sheet-turn">
-                <FormulaSvg mode="hero" prefix={`travel-${part}`} logo={false} className="h-auto w-full" />
-              </div>
-            </div>
-          ))}
+          <HomeSigil rings={ringsOpacity} />
         </m.div>
         <m.div style={{ opacity: swap, scale: orbitScale, rotate: orbitTurn, display: orbitShown }} className="absolute inset-0">
           <Orrery />

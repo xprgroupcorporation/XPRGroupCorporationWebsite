@@ -556,6 +556,79 @@ html[data-brand="flying"] #brand-mark {
   transform: scale(calc(1 - var(--burst, 0) * 0.45)) rotate(calc(var(--burst, 0) * 135deg));
 }
 
+/* Home layout on wide, tall-enough screens (laid out on the canvas): the logo in the middle of the sigil,
+   the name and the button below it. Phones and short windows keep the stacked layout. */
+@media (min-width: 768px) and (min-height: 600px) {
+  .hero-split {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+  .hero-pos {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .hero-pos > * {
+    margin-top: 0 !important;
+  }
+  .hero-pos-logo {
+    top: 34.6%;
+  }
+  .hero-pos-title {
+    top: 73.5%;
+  }
+  .hero-pos-btn {
+    top: 90.5%;
+  }
+}
+
+/* Home sigil: flat sheets, so --burst can pull them apart while it flies and only the sheets move */
+.home-sheet {
+  will-change: transform;
+}
+.home-rim {
+  transform: scale(calc(1 + var(--burst, 0) * 0.28)) rotate(calc(var(--burst, 0) * -60deg));
+}
+.home-dia {
+  transform: scale(calc(1 + var(--burst, 0) * 0.12)) rotate(calc(var(--burst, 0) * 45deg));
+}
+.home-ring {
+  transform: scale(calc(1 - var(--burst, 0) * 0.18)) rotate(calc(var(--burst, 0) * -90deg));
+}
+.home-orbits {
+  transform: scale(calc(1 + var(--burst, 0) * 0.3));
+}
+.home-rim-turn {
+  animation: hud-turn 200s linear infinite reverse;
+}
+html.phone .home-rim-turn {
+  animation: none;
+}
+
+/* The small orbiting sigils turn inside: ticks, leaves and the three diamonds at different speeds and ways. */
+@keyframes mini-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.mini-turn {
+  animation: mini-spin 40s linear infinite;
+}
+.mini-a { animation-duration: 90s; }
+.mini-b { animation-duration: 60s; animation-direction: reverse; }
+.mini-d76 { animation-duration: 36s; }
+.mini-d51 { animation-duration: 24s; animation-direction: reverse; }
+.mini-d26 { animation-duration: 16s; }
+html.phone .mini-turn {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini-turn {
+    animation: none;
+  }
+}
+
 /* A slide that is off screen stops its running details */
 main > section[data-off] *,
 main > section[data-off] *::before,

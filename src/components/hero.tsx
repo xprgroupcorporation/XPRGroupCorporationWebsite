@@ -34,10 +34,14 @@ export function Hero() {
         style={{ background: "radial-gradient(closest-side, rgba(140,70,230,0.28), rgba(140,70,230,0) 100%)" }}
       />
 
-      <m.div style={{ y: lift, opacity: fade }} className="hero-gate flex flex-col items-center text-center">
-        <div id="hero-logo" className="relative aspect-[720/541] w-36 sm:w-48">
-          <GlowLogo alt={site.logoAlt} priority />
+      <m.div style={{ y: lift, opacity: fade }} className="hero-gate hero-split flex flex-col items-center text-center">
+        {/* On wide screens the logo sits in the middle of the sigil and the name and button below it (hero-pos in globals.css) */}
+        <div className="hero-pos hero-pos-logo">
+          <div id="hero-logo" className="relative aspect-[720/541] w-36 sm:w-48">
+            <GlowLogo alt={site.logoAlt} priority />
+          </div>
         </div>
+        <div className="hero-pos hero-pos-title">
         <h1 id="hero-title" className="mt-10 w-[min(92vw,58rem)] text-bone">
           <span className="sr-only">
             {site.name}. {hero.words.join(", ")}.
@@ -55,10 +59,13 @@ export function Hero() {
             </text>
           </svg>
         </h1>
-        <div className="asm asm-up mt-12">
-          <Button href={hero.cta.href}>
-            {hero.cta.label} <span aria-hidden="true" className="text-lg leading-none text-violet">+</span>
-          </Button>
+        </div>
+        <div className="hero-pos hero-pos-btn">
+          <div className="asm asm-up mt-12">
+            <Button href={hero.cta.href}>
+              {hero.cta.label} <span aria-hidden="true" className="text-lg leading-none text-violet">+</span>
+            </Button>
+          </div>
         </div>
       </m.div>
 

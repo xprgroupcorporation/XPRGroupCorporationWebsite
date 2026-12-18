@@ -1,37 +1,36 @@
 "use client";
 
-import { m } from "framer-motion";
+import { animate, m, useMotionTemplate, useMotionValue } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { intro } from "@/content";
-import { FormulaSvg } from "./formula";
 import { GlowLogo } from "./logo";
-import { useCaps } from "./providers";
 
-const PLAY_MS = 2000; // when the sigil and logo start flying home
-const FLY_MS = 1000; // how long the flight takes
-const END_MS = PLAY_MS + FLY_MS; // when the overlay is removed
-const LIT_AT = [1300, 1500, 1700]; // when each part of the sigil ignites
+const LEAVE_MS = 1700; // when the opening starts
+const OPEN_MS = 1100; // how long the opening takes
+const END_MS = LEAVE_MS + OPEN_MS + 100; // when the overlay is removed
 
-const FLY = [0.65, 0, 0.25, 1] as const;
+const GOLD = "#d4af5a";
+const VIOLET = "#a85cff";
+const LILAC = "#d8bfff";
 
 type Status = "check" | "play" | "fade" | "done";
+type Spot = { cx: number; cy: number; w: number; box: number; far: number };
 
 /**
- * Intro. About 3 seconds, skippable, plays on every load. The sigil and logo
- * fly to their places on Home while the rest of the page assembles.
+ * Intro. About 3 seconds, skippable, plays on every load.
+ * The logo lights up where it will live on Home, the rings of the sigil draw themselves around it,
+ * then a round opening grows from the logo and shows Home underneath.
  * Without JS it is hidden by CSS.
  */
 export function Intro() {
-  const { reduced } = useCaps();
   const [status, setStatus] = useState<Status>("check");
   const [leaving, setLeaving] = useState(false);
-  const [lit, setLit] = useState(0);
-  const [flight, setFlight] = useState({ x: 0, y: 0, scale: 1, sigil: 1 });
-  const sigilBox = useRef<HTMLDivElement>(null);
-  const flyer = useRef<HTMLDivElement>(null);
+  const [spot, setSpot] = useState<Spot | null>(null);
   const left = useRef(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const skipRef = useRef<HTMLButtonElement>(null);
+  const hole = useMotionValue(-80);
+  const mask = useMotionTemplate`radial-gradient(circle at ${spot?.cx ?? 0}px ${spot?.cy ?? 0}px, transparent ${hole}px, #000 ${hole}px)`;
 
   const clear = () => {
     timers.current.forEach(clearTimeout);
@@ -41,33 +40,26 @@ export function Intro() {
     timers.current.push(setTimeout(fn, ms));
   };
 
-  // Measure where the logo and sigil sit on Home, then fly to them.
   const leave = useCallback(() => {
     if (left.current) return;
     left.current = true;
-    const target = document.getElementById("hero-logo")?.getBoundingClientRect();
-    const logo = flyer.current;
-    const box = sigilBox.current;
-    if (target && logo && box) {
-      const w = logo.offsetWidth;
-      setFlight({
-        x: target.left + target.width / 2 - window.innerWidth / 2,
-        y: target.top + target.height / 2 - window.innerHeight / 2,
-        scale: target.width / w,
-        // The sigil on Home is min(130vw, 125vh) wide.
-        sigil: Math.min(document.documentElement.clientWidth * 1.3, window.innerHeight * 1.25) / box.offsetWidth,
-      });
-    }
     setLeaving(true);
   }, []);
+
+  // The opening grows from the logo until it is past every corner.
+  useEffect(() => {
+    if (!leaving || !spot) return;
+    const c = animate(hole, spot.far + 100, { duration: OPEN_MS / 1000, ease: [0.5, 0, 0.2, 1] });
+    return () => c.stop();
+  }, [leaving, spot, hole]);
 
   const finish = useCallback(() => {
     clear();
     leave();
-    timers.current.push(setTimeout(() => setStatus("done"), FLY_MS));
+    timers.current.push(setTimeout(() => setStatus("done"), OPEN_MS));
   }, [leave]);
 
-  // Decide once what to do. Caps load a tick after mount, so wait for them.
+  // Decide once what to do, and measure where the logo sits on Home.
   useEffect(() => {
     const motionOff = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (motionOff) {
@@ -77,9 +69,20 @@ export function Intro() {
       return clear;
     }
 
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    const r = document.getElementById("hero-logo")?.getBoundingClientRect();
+    const cx = r ? r.left + r.width / 2 : vw / 2;
+    const cy = r ? r.top + r.height / 2 : vh / 2;
+    setSpot({
+      cx,
+      cy,
+      w: r?.width ?? 150,
+      box: Math.min(vw * 1.3, vh * 1.25),
+      far: Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)),
+    });
     setStatus("play");
-    LIT_AT.forEach((t, i) => later(t, () => setLit(i + 1)));
-    later(PLAY_MS, leave);
+    later(LEAVE_MS, leave);
     later(END_MS, () => setStatus("done"));
 
     return clear;
@@ -93,11 +96,11 @@ export function Intro() {
     return () => el.classList.remove("intro-lock");
   }, [status]);
 
-  // Home builds itself while the logo is in the air.
+  // Home builds itself while the opening grows.
   useEffect(() => {
     if (!leaving) return;
     const el = document.documentElement;
-    const t = setTimeout(() => el.classList.add("intro-assemble"), 200);
+    const t = setTimeout(() => el.classList.add("intro-assemble"), 250);
     return () => clearTimeout(t);
   }, [leaving]);
 
@@ -113,8 +116,14 @@ export function Intro() {
 
   if (status === "done") return null;
 
-  const playing = status === "play";
-  const simple = status === "fade" || reduced;
+  const playing = status === "play" && spot;
+  // The sigil's size on Home is about this fraction of its box, so the drawn rings meet the real ones.
+  const size = spot ? spot.box * 0.82 : 0;
+  const draw = (delay: number, dur = 0.9) => ({
+    initial: { pathLength: 0, opacity: 0 },
+    animate: { pathLength: 1, opacity: 1 },
+    transition: { delay, duration: dur, ease: [0.4, 0, 0.2, 1] as const },
+  });
 
   return (
     <m.div
@@ -123,38 +132,43 @@ export function Intro() {
       aria-modal="true"
       aria-label={intro.label}
       initial={false}
-      animate={{ opacity: simple && leaving ? 0 : 1 }}
+      animate={{ opacity: !playing && leaving ? 0 : 1 }}
       transition={{ duration: 0.5, ease: "easeIn" }}
-      className={`fixed inset-0 z-[300] flex flex-col items-center justify-center overflow-hidden ${leaving ? "pointer-events-none" : ""}`}
+      className={`fixed inset-0 z-[300] overflow-hidden ${leaving ? "pointer-events-none" : ""}`}
     >
-      {/* Backdrop clears to show Home underneath */}
-      <m.div
-        aria-hidden="true"
-        className="absolute inset-0 bg-ink"
-        animate={{ opacity: leaving ? 0 : 1 }}
-        transition={{ duration: 0.7, ease: "easeInOut" }}
-      />
+      {/* Near-black cover with a round opening that grows from the logo */}
       {playing ? (
         <>
-          <m.div
-            ref={sigilBox}
-            animate={leaving ? { scale: flight.sigil, opacity: 0.16 } : { scale: 1, opacity: 1 }}
-            transition={{ duration: FLY_MS / 1000, ease: FLY }}
-            className="relative w-[min(84vw,60vh)] shrink-0 sm:w-[min(78vw,66vh)]"
+          <m.div aria-hidden="true" className="absolute inset-0 bg-ink" style={{ WebkitMaskImage: mask, maskImage: mask }} />
+          {/* Rings drawing themselves round the logo */}
+          <m.svg
+            aria-hidden="true"
+            viewBox="-675 -675 1350 1350"
+            fill="none"
+            className="pointer-events-none absolute overflow-visible"
+            style={{ width: size, height: size, left: spot.cx - size / 2, top: spot.cy - size / 2 }}
+            animate={{ opacity: leaving ? 0 : 1, scale: leaving ? 1.15 : 1 }}
+            transition={{ duration: 0.6, ease: "easeIn" }}
           >
-            <FormulaSvg mode="intro" lit={lit} logo={false} prefix="intro" className="h-auto w-full" />
-          </m.div>
+            <m.circle r="210" stroke={VIOLET} strokeWidth="4" {...draw(0.35, 1.0)} />
+            <m.circle r="229" stroke={GOLD} strokeWidth="2" {...draw(0.5, 1.0)} />
+            <m.path d="M0 -274L274 0L0 274L-274 0Z" stroke={GOLD} strokeWidth="2.6" {...draw(0.7, 1.0)} />
+            <m.path d="M0 -340L340 0L0 340L-340 0Z" stroke={VIOLET} strokeWidth="2" {...draw(0.9, 1.0)} />
+            <g transform="rotate(-16)">
+              <m.ellipse rx="590" ry="205" stroke={LILAC} strokeWidth="2" {...draw(0.8, 1.1)} />
+            </g>
+            <g transform="rotate(12)">
+              <m.ellipse rx="810" ry="305" stroke={GOLD} strokeWidth="2" {...draw(1.0, 1.1)} />
+            </g>
+          </m.svg>
 
-          {/* The logo is its own layer so it can travel to the hero */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          {/* The logo lights up where it lives on Home */}
+          <div aria-hidden="true" className="pointer-events-none absolute" style={{ left: spot.cx, top: spot.cy, width: spot.w, transform: "translate(-50%, -50%)" }}>
             <m.div
-              ref={flyer}
-              initial={{ opacity: 0, scale: 0.7, x: 0, y: 0 }}
-              animate={leaving ? { opacity: 1, scale: flight.scale, x: flight.x, y: flight.y } : { opacity: 1, scale: 1, x: 0, y: 0 }}
-              transition={
-                leaving ? { duration: FLY_MS / 1000, ease: FLY } : { delay: 1.2, duration: 0.45, ease: "easeOut" }
-              }
-              className="relative aspect-[720/541] w-[min(17vw,12vh)] min-w-20"
+              initial={{ opacity: 0, scale: 0.72 }}
+              animate={leaving ? { opacity: 0, scale: 1 } : { opacity: 1, scale: 1 }}
+              transition={leaving ? { delay: 0.75, duration: 0.35 } : { delay: 0.15, duration: 0.8, ease: "easeOut" }}
+              className="relative aspect-[720/541] w-full"
             >
               <GlowLogo />
             </m.div>
@@ -165,20 +179,21 @@ export function Intro() {
               className="h-full origin-left bg-gold"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
-              transition={{ duration: PLAY_MS / 1000, ease: "linear" }}
+              transition={{ duration: LEAVE_MS / 1000, ease: "linear" }}
             />
           </div>
         </>
       ) : (
-        <div aria-hidden={status !== "fade"} className="flex flex-col items-center gap-6 px-4">
+        <>
+          <div aria-hidden="true" className="absolute inset-0 bg-ink" />
           {status === "fade" ? (
-            <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} className="flex flex-col items-center gap-6">
+            <m.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} className="absolute inset-0 flex items-center justify-center">
               <div className="relative aspect-[720/541] w-48 sm:w-60">
                 <GlowLogo />
               </div>
             </m.div>
           ) : null}
-        </div>
+        </>
       )}
 
       <button

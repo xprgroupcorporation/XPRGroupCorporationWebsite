@@ -86,8 +86,9 @@ export function MergeSigil() {
         s = between(s, card, away);
         // Once merged, the second one nests inside the first.
         if (i === 1) s.d *= mix(1, 0.68, land);
-        // Quarter turns only, so the two squares meet square-on and settle half a step apart (an eight-point star).
-        const turn = (i === 0 ? 90 * come : -90 * come + 45 * land) + away * 120;
+        // Quarter turns only, so the two squares meet square-on and nest one inside the other.
+        // (They used to settle half a step apart, which drew an eight-point star. Dropped on purpose.)
+        const turn = (i === 0 ? 90 * come : -90 * come) + away * 120;
         const seen = mix(mix(0.5, 0.85, come), shows ? 0.75 : 0.18, land);
         put(el, s, turn, mix(seen, 0.38, away) * (1 - timed));
         return s;
