@@ -4,6 +4,9 @@
  */
 
 /** Add-ons for MAS. Separate downloads, not part of the framework, none released yet. */
+/** Shown under every music product */
+export const humanMade = "Human-made music. No generative AI.";
+
 export const masAddons = {
   label: "Optional · Work in progress",
   title: "Add a whole system.",

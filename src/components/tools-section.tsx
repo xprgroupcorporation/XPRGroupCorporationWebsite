@@ -2,7 +2,7 @@
 
 import { m, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { albums, campEvent, masAddons, tools, type Tool } from "@/content";
+import { albums, campEvent, humanMade, masAddons, tools, type Tool } from "@/content";
 import { Collectible } from "./collectible";
 import { LineSigil } from "./line-sigil";
 import { PreviewBar } from "./preview-bar";
@@ -118,6 +118,19 @@ export function ToolsSection() {
               <h3 className="mt-2 font-display text-3xl font-medium leading-tight text-bone lg:text-[2.6rem]">{item.name}</h3>
               <p className="mt-1 text-lilac">{item.tagline === item.benefit ? "" : item.tagline}</p>
               <p className="mt-2 max-w-md text-bone/75">{item.benefit}</p>
+              {item.category === "music" ? (
+                <p className="mt-3 inline-flex items-center gap-2.5 border border-gold/40 bg-panel/70 py-1.5 pl-2 pr-3 font-body text-xs uppercase tracking-[0.18em] text-gold-hi">
+                  {/* A circle with a slash over "AI", in the site's gold */}
+                  <svg aria-hidden="true" viewBox="0 0 40 40" className="h-7 w-7 shrink-0" fill="none" stroke="#d4af5a">
+                    <circle cx="20" cy="20" r="17" strokeWidth="2.6" />
+                    <text x="20" y="26.5" textAnchor="middle" fontSize="17" fontWeight="800" fill="#f0d58a" stroke="none" style={{ fontFamily: "var(--font-body), sans-serif" }}>
+                      AI
+                    </text>
+                    <path d="M8 8L32 32" strokeWidth="3.2" strokeLinecap="round" />
+                  </svg>
+                  {humanMade}
+                </p>
+              ) : null}
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
                 {item.site ? (
                   <Button href={item.site.href} variant="gold">
