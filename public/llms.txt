@@ -1,0 +1,21 @@
+# XPR Group Corporation
+
+> XPR Group Corporation is an early startup from Thailand making dev tools, plugins and games for Roblox creators. It is not a registered company yet.
+
+## Branches
+- XPR Studio: games, tools, music and other digital products for Roblox.
+- Nest Camp: camps, courses and networks to help people grow their skills.
+
+## Products
+- MAS Framework: a modular starter framework and Studio plugin for Roblox game development. Site: https://masframework.xprgroupcorporation.workers.dev/ Code: https://github.com/xprgroupcorporation/MASFramework
+- SnapCursorX: an auto-clicker tool with single and sandbox modes. Code: https://github.com/xprgroupcorporation/SnapCursorX
+- AOT: New Hope V3: a fan-made Attack on Titan Roblox game, in alpha.
+- Shattered Memories: a point-and-click horror game, demo available.
+
+## Contact
+- Email: xprgroupcorporation@gmail.com
+- GitHub: https://github.com/xprgroupcorporation
+- Discord, YouTube, TikTok, Instagram: linked from the homepage.
+
+## Notes
+This file states facts only. The site is a single page at https://xpr.xprgroupcorporation.workers.dev/
