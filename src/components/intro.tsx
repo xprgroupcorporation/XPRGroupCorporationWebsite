@@ -15,12 +15,14 @@ const VIOLET = "#a85cff";
 const LILAC = "#d8bfff";
 
 type Status = "check" | "play" | "fade" | "done";
-type Spot = { cx: number; cy: number; w: number; box: number; far: number };
+type Spot = { cx: number; cy: number; w: number; box: number; far: number; phone: boolean };
 
 /**
  * Intro. About 3 seconds, skippable, plays on every load.
  * The logo lights up where it will live on Home, the rings of the sigil draw themselves around it,
  * then a round opening grows from the logo and shows Home underneath.
+ * Phones get the same picture with only fades and scaling (see PhoneIntro): redrawing
+ * a full-screen mask and growing lines every frame made them stutter.
  * Without JS it is hidden by CSS.
  */
 export function Intro() {
@@ -33,7 +35,10 @@ export function Intro() {
   const hole = useMotionValue(-80);
   const mask = useMotionTemplate`radial-gradient(circle at ${spot?.cx ?? 0}px ${spot?.cy ?? 0}px, transparent ${hole}px, #000 ${hole}px)`;
 
+  const frame = useRef(0);
+
   const clear = () => {
+    cancelAnimationFrame(frame.current);
     timers.current.forEach(clearTimeout);
     timers.current = [];
   };
@@ -49,7 +54,7 @@ export function Intro() {
 
   // The opening grows from the logo until it is past every corner.
   useEffect(() => {
-    if (!leaving || !spot) return;
+    if (!leaving || !spot || spot.phone) return;
     const c = animate(hole, spot.far + 100, { duration: OPEN_MS / 1000, ease: [0.5, 0, 0.2, 1] });
     return () => c.stop();
   }, [leaving, spot, hole]);
@@ -82,10 +87,19 @@ export function Intro() {
       // The same size the sigil has on Home, so the drawn rings meet the real ones.
       box: homeFit(vw, vh).base * homeFit(vw, vh).scale,
       far: Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)),
+      // Read from the page itself: useCaps() is not filled in yet on the first run.
+      phone: document.documentElement.classList.contains("phone"),
     });
     setStatus("play");
-    later(LEAVE_MS, leave);
-    later(END_MS, () => setStatus("done"));
+    const start = () => {
+      later(LEAVE_MS, leave);
+      later(END_MS, () => setStatus("done"));
+    };
+    // A phone still busy loading may paint late. Its clock starts once the picture is up,
+    // or the cover could open before the logo was ever seen.
+    if (document.documentElement.classList.contains("phone"))
+      frame.current = requestAnimationFrame(() => (frame.current = requestAnimationFrame(start)));
+    else start();
 
     return clear;
   }, [leave]);
@@ -138,7 +152,9 @@ export function Intro() {
       className={`fixed inset-0 z-[300] overflow-hidden ${leaving ? "pointer-events-none" : ""}`}
     >
       {/* Near-black cover with a round opening that grows from the logo */}
-      {playing ? (
+      {playing && spot.phone ? (
+        <PhoneIntro spot={spot} leaving={leaving} />
+      ) : playing ? (
         <>
           <m.div aria-hidden="true" className="absolute inset-0 bg-ink" style={{ WebkitMaskImage: mask, maskImage: mask }} />
           {/* Rings drawing themselves round the logo */}
@@ -206,5 +222,35 @@ export function Intro() {
         {intro.skip}
       </button>
     </m.div>
+  );
+}
+
+/** The same rings and logo, drawn once. CSS then only fades and scales them (globals.css). */
+function PhoneIntro({ spot, leaving }: { spot: Spot; leaving: boolean }) {
+  const place = { width: spot.box, height: spot.box, left: spot.cx - spot.box / 2, top: spot.cy - spot.box / 2 };
+  return (
+    <div className={leaving ? "intro-leaving" : ""}>
+      <div aria-hidden="true" className="intro-cover fixed inset-0 bg-ink" />
+      <div aria-hidden="true" className="intro-rings-out pointer-events-none absolute" style={place}>
+        <svg viewBox="-675 -675 1350 1350" fill="none" className="intro-rings h-full w-full overflow-visible">
+          <circle r="210" stroke={VIOLET} strokeWidth="6" />
+          <circle r="229" stroke={GOLD} strokeWidth="3" />
+          <path d="M0 -274L274 0L0 274L-274 0Z" stroke={GOLD} strokeWidth="4" />
+          <path d="M0 -340L340 0L0 340L-340 0Z" stroke={VIOLET} strokeWidth="3" />
+          <ellipse rx="590" ry="205" transform="rotate(-16)" stroke={LILAC} strokeWidth="4" />
+          <ellipse rx="810" ry="305" transform="rotate(12)" stroke={GOLD} strokeWidth="4" />
+        </svg>
+      </div>
+      <div aria-hidden="true" className="pointer-events-none absolute" style={{ left: spot.cx, top: spot.cy, width: spot.w, transform: "translate(-50%, -50%)" }}>
+        <div className="intro-logo-out">
+          <div className="intro-logo relative aspect-[720/541] w-full">
+            <GlowLogo />
+          </div>
+        </div>
+      </div>
+      <div aria-hidden="true" className="intro-bar-out absolute inset-x-0 bottom-0 h-0.5 bg-line">
+        <div className="intro-bar h-full origin-left bg-gold" style={{ animationDuration: `${LEAVE_MS}ms` }} />
+      </div>
+    </div>
   );
 }

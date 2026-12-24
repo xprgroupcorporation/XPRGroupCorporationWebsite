@@ -42,7 +42,7 @@ export function Hero() {
           </div>
         </div>
         <div className="hero-pos hero-pos-title">
-        <h1 id="hero-title" className="mt-10 w-[min(92vw,58rem)] text-bone">
+        <h1 id="hero-title" className="hero-head mt-10 w-[min(92vw,58rem)] text-bone">
           <span className="sr-only">
             {site.name}. {hero.words.join(", ")}.
           </span>

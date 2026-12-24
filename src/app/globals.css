@@ -443,6 +443,68 @@ html.intro-lock:not(.intro-assemble) .asm {
 }
 /* The intro cover hides Home until its round opening reveals it, so nothing else needs hiding. */
 
+/* Phones: the name arrives as one block. Sliding single lines of SVG text redraws them every frame. */
+html.phone #hero-title .asm {
+  transition: none;
+  transform: none;
+  opacity: 1;
+}
+html.phone .hero-head {
+  transition:
+    opacity 0.55s ease 0.35s,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s;
+}
+html.phone.intro-lock:not(.intro-assemble) .hero-head {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+/* Phone intro (PhoneIntro in intro.tsx): only opacity and transform move, which the graphics chip does alone */
+.intro-cover {
+  transition: opacity 0.8s ease;
+}
+.intro-rings {
+  animation: intro-rings 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+.intro-rings-out {
+  transition:
+    opacity 0.45s ease-in,
+    transform 0.45s ease-in;
+}
+.intro-logo {
+  animation: intro-logo 0.6s ease-out 0.05s both;
+}
+.intro-logo-out {
+  transition: opacity 0.3s ease 0.55s;
+}
+.intro-bar {
+  animation: deck-timer linear both;
+}
+.intro-bar-out {
+  transition: opacity 0.2s;
+}
+.intro-leaving .intro-cover,
+.intro-leaving .intro-logo-out,
+.intro-leaving .intro-bar-out {
+  opacity: 0;
+}
+.intro-leaving .intro-rings-out {
+  opacity: 0;
+  transform: scale(1.15);
+}
+@keyframes intro-rings {
+  from {
+    opacity: 0;
+    transform: scale(0.7) rotate(-20deg);
+  }
+}
+@keyframes intro-logo {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+}
+
 /* Product slide sigils */
 .station-turn {
   transform-box: fill-box;

@@ -188,6 +188,57 @@ function Mini({ size }: { size: number }) {
   );
 }
 
+/**
+ * Phones: each small sigil is its own little layer, moved along its orbit by the
+ * graphics chip. Nothing is redrawn while it travels, and no script runs per frame.
+ */
+function PhonePlanet({ o, k, size, move }: { o: Orbit; k: number; size: number; move: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const box = 2.2 * size; // width of the layer, in the sigil's own units
+  const at = (a: number) => {
+    const t = (o.tilt * Math.PI) / 180;
+    const x = o.rx * Math.cos(a);
+    const y = o.ry * Math.sin(a);
+    const X = RING_SHIFT[0] + x * Math.cos(t) - y * Math.sin(t);
+    const Y = RING_SHIFT[1] + x * Math.sin(t) + y * Math.cos(t);
+    const depth = Math.sin(a);
+    return {
+      // percent of the layer's own size, so it still fits when the sigil changes size
+      transform: `translate(${f((X / box) * 100)}%, ${f((Y / box) * 100)}%)`,
+      opacity: Number((depth >= 0 ? 0.4 + 0.6 * depth : 0.4 + 0.28 * depth).toFixed(2)),
+    };
+  };
+  const still = at(k ? -Math.PI / 2 : Math.PI / 2);
+
+  useEffect(() => {
+    if (!move || !ref.current) return;
+    const from = o.from - (k * o.dur) / 2;
+    const run = ref.current.animate(
+      Array.from({ length: 61 }, (_, i) => at(Math.PI - (2 * Math.PI * i) / 60)),
+      { duration: o.dur * 1000, delay: -((((-from % o.dur) + o.dur) % o.dur) * 1000), iterations: Infinity },
+    );
+    return () => run.cancel();
+    // The path only depends on the orbit, which never changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [move]);
+
+  const edge = `${((675 - box / 2) / 1350) * 100}%`;
+  return (
+    <div
+      ref={ref}
+      data-phone-planet
+      className="absolute aspect-square will-change-[transform,opacity]"
+      style={{ left: edge, top: edge, width: `${(box / 1350) * 100}%`, ...still }}
+    >
+      <svg viewBox={`${-box / 2} ${-box / 2} ${box} ${box}`} className="h-full w-full overflow-visible" fill="none" aria-hidden="true">
+        <g transform={`rotate(${o.tilt})`}>
+          <Mini size={size} />
+        </g>
+      </svg>
+    </div>
+  );
+}
+
 /** The middle sigil: dashed arcs turning slowly, rings and two nested diamonds. Sits at the very back. */
 export function HomeCore() {
   const arcs = [8, 128, 248]
@@ -231,7 +282,7 @@ export function HomeCore() {
 export function HomeOrbits({ rings }: { rings: MotionValue<number> }) {
   const { reduced, small } = useCaps();
   const move = !reduced && !small;
-  // The two small sigils also go round on phones (cheap); the writing only moves on bigger screens.
+  // The two small sigils go round on phones too (see PhonePlanet); the writing only moves on bigger screens.
   const planetsMove = !reduced;
   const root = useRef<HTMLDivElement>(null);
   // Once the orbits have faded out they are switched off, so scrolling on from Home costs nothing.
@@ -241,7 +292,7 @@ export function HomeOrbits({ rings }: { rings: MotionValue<number> }) {
   // It stops when the sigil is hidden or the tab is in the background.
   useEffect(() => {
     const box = root.current;
-    if (!planetsMove || !box) return;
+    if (!planetsMove || small || !box) return; // phones need no script here
     const planets = Array.from((box.parentElement ?? box).querySelectorAll<SVGGElement>("[data-planet]")).map((el) => {
       const [rx, ry, dur, from] = (el.dataset.planet ?? "").split(" ").map(Number);
       return { el, rx, ry, dur, from };
@@ -254,7 +305,7 @@ export function HomeOrbits({ rings }: { rings: MotionValue<number> }) {
     let last = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      if (now - last < (small ? 50 : 33) || document.hidden || window.scrollY > 4 || box.getClientRects().length === 0) return; // about 30 a second
+      if (now - last < 33 || document.hidden || window.scrollY > 4 || box.getClientRects().length === 0) return; // about 30 a second
       last = now;
       const s = now / 1000;
       for (const l of lines) l.el.setAttribute("startOffset", String(l.from + (l.to - l.from) * ((s / l.dur) % 1)));
@@ -285,6 +336,9 @@ export function HomeOrbits({ rings }: { rings: MotionValue<number> }) {
       </m.div>
       {/* The two small sigils going round (still on reduced motion) */}
       <m.div style={{ opacity: rings, display: shown }} className={`${sheet} home-sheet home-orbits`}>
+        {small ? (
+          ORBITS.map((o, i) => [0, 1].map((k) => <PhonePlanet key={`${i}-${k}`} o={o} k={k} size={i === 0 ? 42 : 50} move={planetsMove} />))
+        ) : (
         <svg viewBox="-675 -675 1350 1350" className={svg} fill="none" aria-hidden="true">
           {ORBITS.map((o, i) => (
             <g key={i} transform={`translate(${RING_SHIFT[0]} ${RING_SHIFT[1]}) rotate(${o.tilt})`}>
@@ -300,6 +354,7 @@ export function HomeOrbits({ rings }: { rings: MotionValue<number> }) {
             </g>
           ))}
         </svg>
+        )}
       </m.div>
     </>
   );
