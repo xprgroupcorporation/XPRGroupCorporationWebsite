@@ -3,6 +3,7 @@ import { BrandFlight } from "@/components/brand-flight";
 import { Cursor } from "@/components/cursor";
 import { Gauge } from "@/components/gauge";
 import { Deck } from "@/components/deck";
+import { FitScreens } from "@/components/fit-screens";
 import { Header } from "@/components/header";
 import { Hero } from "@/components/hero";
 import { Hud } from "@/components/hud";
@@ -27,6 +28,7 @@ export default function Home() {
       </a>
       <Intro />
       <Deck />
+      <FitScreens />
       <TravelSigil />
       <MergeSigil />
       <LockOn />
