@@ -14,6 +14,11 @@ export function FitScreens() {
   useEffect(() => {
     const slides = Array.from(document.querySelectorAll<HTMLElement>("main > section.screen"));
     let raf = 0;
+    const due = new Set<HTMLElement>();
+    // The smallest each slide has needed at this window size. It stays there, so the heading does not
+    // grow and shrink as the products rotate.
+    const least = new Map<HTMLElement, number>();
+    let size = "";
 
     const fit = (slide: HTMLElement) => {
       // Only what takes up room. Backgrounds and pop-ups float over the slide and are left alone.
@@ -24,7 +29,7 @@ export function FitScreens() {
       });
       const zoom = (z: number) => parts.forEach((el) => (el.style.zoom = z < 1 ? String(z) : ""));
 
-      let z = 1;
+      let z = least.get(slide) ?? 1;
       zoom(z);
       // Zooming out also lets lines run longer, so measure again after each step.
       for (let step = 0; step < 4 && z > SMALLEST; step++) {
@@ -35,40 +40,53 @@ export function FitScreens() {
         z = Math.max(SMALLEST, Math.floor(z * (1 - (over + 2) / content) * 1000) / 1000);
         zoom(z);
       }
+      least.set(slide, z);
     };
 
-    const queue = () => {
+    const queue = (changed: Iterable<HTMLElement> = slides) => {
+      for (const s of changed) due.add(s);
       if (!raf)
         raf = requestAnimationFrame(() => {
           raf = 0;
-          slides.forEach(fit);
+          // A pinch-zoom also shrinks the window height; the page is left as it is then.
+          if ((window.visualViewport?.scale ?? 1) > 1.05) return;
+          const now = `${window.innerWidth}x${window.innerHeight}`;
+          if (now !== size) {
+            size = now;
+            least.clear();
+            slides.forEach((s) => due.add(s));
+          }
+          due.forEach(fit);
+          due.clear();
         });
     };
+    const all = () => queue();
+    const slidesOf = (nodes: Node[]) =>
+      slides.filter((s) => nodes.some((n) => s.contains(n)));
 
-    // Window size, the phone's address bar, another product picked, a picture or font arriving.
-    const sizes = new ResizeObserver(queue);
-    const watch = () => {
-      sizes.disconnect();
-      slides.forEach((s) => {
-        sizes.observe(s);
-        s.querySelectorAll(":scope > *, .screen-body > *, .screen-body > * > *").forEach((el) => sizes.observe(el));
-      });
+    // Another product picked, a picture or font arriving: only the slide it happened on is measured again.
+    const sizes = new ResizeObserver((list) => queue(slidesOf(list.map((e) => e.target))));
+    const watch = (slide: HTMLElement) => {
+      sizes.observe(slide);
+      slide.querySelectorAll(":scope > *, .screen-body > *, .screen-body > * > *").forEach((el) => sizes.observe(el));
     };
-    const swapped = new MutationObserver(() => {
-      watch();
-      queue();
+    const swapped = new MutationObserver((list) => {
+      const changed = slidesOf(list.map((r) => r.target));
+      changed.forEach(watch);
+      queue(changed);
     });
     slides.forEach((s) => swapped.observe(s, { childList: true, subtree: true }));
 
-    watch();
+    slides.forEach(watch);
     queue();
-    window.addEventListener("resize", queue);
-    document.fonts?.ready.then(queue);
+    // Window size and the phone's address bar
+    window.addEventListener("resize", all);
+    document.fonts?.ready.then(all);
     return () => {
       cancelAnimationFrame(raf);
       sizes.disconnect();
       swapped.disconnect();
-      window.removeEventListener("resize", queue);
+      window.removeEventListener("resize", all);
     };
   }, []);
 
