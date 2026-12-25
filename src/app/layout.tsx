@@ -72,7 +72,7 @@ const jsonLd = {
       foundingLocation: { "@type": "Place", name: "Thailand" },
       areaServed: "Worldwide",
       knowsAbout: ["Roblox", "Roblox Studio plugins", "Game development frameworks"],
-      sameAs: [links.github, links.discord, links.roblox, links.youtube, links.tiktok, links.instagram],
+      sameAs: [links.github, links.discord, links.roblox, links.youtube, links.tiktok, links.instagram, links.store],
     },
     {
       "@type": "WebSite",
@@ -80,7 +80,7 @@ const jsonLd = {
       url: `${siteUrl}/`,
       name: "XPR Group Corporation",
       description: site.description,
-      inLanguage: "en",
+      inLanguage: ["en", "th"],
       publisher: { "@id": `${siteUrl}/#organization` },
     },
     {
@@ -112,7 +112,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "(function(){var d=document.documentElement;d.classList.add('js');try{history.scrollRestoration='manual'}catch(e){}function r(){d.classList.add('fonts-ready')}function g(){requestAnimationFrame(function(){requestAnimationFrame(function(){document.fonts?document.fonts.ready.then(r):r()})})}document.readyState==='loading'?document.addEventListener('DOMContentLoaded',g):g()})()",
+              "(function(){var d=document.documentElement;d.classList.add('js');var l;try{l=localStorage.getItem('lang')}catch(e){}if(l==='th'||(l!=='en'&&/^th/i.test(navigator.language))){d.lang='th';d.classList.add('lang-wait')}try{history.scrollRestoration='manual'}catch(e){}function r(){d.classList.add('fonts-ready')}function g(){requestAnimationFrame(function(){requestAnimationFrame(function(){document.fonts?document.fonts.ready.then(r):r()})})}document.readyState==='loading'?document.addEventListener('DOMContentLoaded',g):g()})()",
           }}
         />
         {/* Upright phones draw the page 640px wide and scale it down, like "desktop site"

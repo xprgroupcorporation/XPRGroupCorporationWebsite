@@ -2,9 +2,9 @@
 
 import { animate, m, useMotionTemplate, useMotionValue } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { intro } from "@/content";
 import { homeFit } from "@/lib/home-fit";
 import { GlowLogo } from "./logo";
+import { useLang } from "./providers";
 
 const LEAVE_MS = 1275; // when the opening starts
 const OPEN_MS = 825; // how long the opening takes
@@ -26,6 +26,7 @@ type Spot = { cx: number; cy: number; w: number; box: number; far: number; phone
  * Without JS it is hidden by CSS.
  */
 export function Intro() {
+  const { intro } = useLang().t;
   const [status, setStatus] = useState<Status>("check");
   const [leaving, setLeaving] = useState(false);
   const [spot, setSpot] = useState<Spot | null>(null);

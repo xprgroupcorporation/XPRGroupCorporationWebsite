@@ -2,16 +2,16 @@
 
 import { m, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
-import { hero, site } from "@/content";
 import { Collectible } from "./collectible";
 import { GlowLogo } from "./logo";
-import { useCaps } from "./providers";
+import { useCaps, useLang } from "./providers";
 import { Button } from "./ui";
 
 const SERIF = { fontFamily: '"Times New Roman", Tinos, "Liberation Serif", serif' };
 
 /** Old-home-page layout: logo, name, three words, one button. Nothing else. */
 export function Hero() {
+  const { hero, site } = useLang().t;
   const ref = useRef<HTMLElement>(null);
   const { reduced } = useCaps();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -47,7 +47,7 @@ export function Hero() {
             {site.name}. {hero.words.join(", ")}.
           </span>
           {/* SVG text with textLength keeps both lines exactly the same width. */}
-          <svg viewBox="-36 0 1072 112" aria-hidden="true" className="h-auto w-full fill-current" style={SERIF}>
+          <svg lang="en" viewBox="-36 0 1072 112" aria-hidden="true" className="h-auto w-full fill-current" style={SERIF}>
             <text className="asm asm-left hero-name" x="0" y="62" fontSize="66" fontWeight="700" textLength="1000" lengthAdjust="spacing">
               {site.name.replace("™", "").toUpperCase()}
             </text>

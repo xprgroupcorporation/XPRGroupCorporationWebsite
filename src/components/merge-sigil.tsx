@@ -143,6 +143,9 @@ export function MergeSigil() {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(document.body);
+    // The card can move without the page changing size (new text, other language)
+    const cardBox = document.getElementById("join-card");
+    if (cardBox?.parentElement) ro.observe(cardBox.parentElement);
     window.addEventListener("scroll", draw, { passive: true });
     window.addEventListener("resize", measure);
     return () => {

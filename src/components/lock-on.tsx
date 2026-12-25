@@ -102,7 +102,7 @@ function Sight() {
       setTargets(
         [
           "#tools .stack-face",
-          '#tools [aria-label="Product cards"] button[aria-pressed="true"]',
+          '#tools [data-wheel] button[aria-pressed="true"]',
           "#tools h3",
         ].flatMap((q) => settled(document.querySelector(q))),
       );

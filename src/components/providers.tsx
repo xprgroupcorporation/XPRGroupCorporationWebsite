@@ -11,7 +11,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { game } from "@/content";
+import { copy, say, type Lang } from "@/content";
 
 /* ------------------------------------------------------------------ */
 /* Device capabilities                                                 */
@@ -21,6 +21,13 @@ export type Caps = { reduced: boolean; fine: boolean; small: boolean };
 
 const CapsContext = createContext<Caps>({ reduced: false, fine: false, small: false });
 export const useCaps = () => useContext(CapsContext);
+
+/* ------------------------------------------------------------------ */
+/* Language: `t` is all the content, `tr` translates one line          */
+/* ------------------------------------------------------------------ */
+
+const LangContext = createContext({ lang: "en" as Lang, t: copy.en, tr: (line: string) => line, toggle: () => {} });
+export const useLang = () => useContext(LangContext);
 
 /* ------------------------------------------------------------------ */
 /* Collectibles                                                        */
@@ -75,6 +82,55 @@ export function Providers({ children }: { children: ReactNode }) {
     document.documentElement.classList.toggle("has-cursor", caps.fine && !caps.reduced);
   }, [caps.fine, caps.reduced]);
 
+  const [lang, setLang] = useState<Lang>("en");
+  const title = useRef("");
+  const t = copy[lang];
+
+  // A script in layout.tsx has already picked the language (saved choice first, then the browser's).
+  useEffect(() => {
+    if (document.documentElement.lang === "th") setLang("th");
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (root.lang !== lang) return; // the first render, before the line above has taken effect
+    root.classList.remove("lang-wait");
+    // Next.js can write the English title back after loading, so this keeps watch.
+    const name = () => {
+      if (say("th", document.title) !== document.title) title.current = document.title; // the English one
+      const want = title.current && say(lang, title.current);
+      if (want && document.title !== want) document.title = want;
+    };
+    name();
+    const watch = new MutationObserver(name);
+    watch.observe(document.head, { childList: true, characterData: true, subtree: true });
+    // Lines changed length: slides fit themselves again and the page stays on the same slide.
+    window.dispatchEvent(new Event("resize"));
+    return () => watch.disconnect();
+  }, [lang]);
+
+  const speech = useMemo(
+    () => ({
+      lang,
+      t,
+      tr: (line: string) => say(lang, line),
+      toggle: () => {
+        const next: Lang = lang === "en" ? "th" : "en";
+        // Slides can change height for a moment, so the one on screen is put back where it was.
+        const slide = Array.from(document.querySelectorAll("main > section")).find((el) => el.getBoundingClientRect().bottom > window.innerHeight / 2);
+        const top = slide?.getBoundingClientRect().top ?? 0;
+        setTimeout(() => slide && window.scrollBy(0, slide.getBoundingClientRect().top - top), 100);
+        document.documentElement.lang = next;
+        setLang(next);
+        try {
+          localStorage.setItem("lang", next);
+        } catch {}
+      },
+    }),
+    [lang, t],
+  );
+  const { game } = t;
+
   const [found, setFound] = useState<CollectibleId[]>([]);
   const foundRef = useRef<CollectibleId[]>([]);
   const [eggOpen, setEggOpen] = useState(false);
@@ -107,7 +163,7 @@ export function Providers({ children }: { children: ReactNode }) {
     }
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), 2600);
-  }, []);
+  }, [game]);
 
   const reset = useCallback(() => {
     foundRef.current = [];
@@ -137,11 +193,13 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <CapsContext.Provider value={caps}>
-      <GameContext.Provider value={state}>
-        <LazyMotion features={domAnimation} strict>
-          <MotionConfig reducedMotion="user">{children}</MotionConfig>
-        </LazyMotion>
-      </GameContext.Provider>
+      <LangContext.Provider value={speech}>
+        <GameContext.Provider value={state}>
+          <LazyMotion features={domAnimation} strict>
+            <MotionConfig reducedMotion="user">{children}</MotionConfig>
+          </LazyMotion>
+        </GameContext.Provider>
+      </LangContext.Provider>
     </CapsContext.Provider>
   );
 }

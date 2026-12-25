@@ -1,3 +1,5 @@
+import { useLang } from "./providers";
+
 /**
  * A short map of how MAS starts a game, drawn in code (not a picture).
  * Server and client run side by side, then meet at runtime.
@@ -33,10 +35,11 @@ const LINES = [
 ];
 
 export function MasFlow() {
+  const { tr } = useLang();
   return (
-    <svg viewBox="0 0 700 520" role="img" aria-label="How MAS starts a game: the server loads assets, then server and client each start handlers, services and modules, and meet at runtime." className="h-full w-full" fill="none">
-      <text x="350" y="14" textAnchor="middle" fill={GOLD} fontSize="11" letterSpacing="4" className="font-body uppercase">
-        How MAS starts a game
+    <svg viewBox="0 -12 700 532" role="img" aria-label={tr("How MAS starts a game: the server loads assets, then server and client each start handlers, services and modules, and meet at runtime.")} className="h-full w-full" fill="none">
+      <text x="350" y="2" textAnchor="middle" fill={GOLD} fontSize="11" letterSpacing="4" className="font-body uppercase">
+        {tr("How MAS starts a game")}
       </text>
       {LINES.map((d) => (
         <g key={d}>
@@ -52,11 +55,11 @@ export function MasFlow() {
             <rect x={b.x - b.w / 2} y={b.y - h / 2} width={b.w} height={h} fill="#0b0814" stroke={edge} strokeOpacity="0.85" />
             <path d={`M${b.x - b.w / 2} ${b.y - h / 2}h10v2h-8v8h-2z`} fill={edge} />
             <text x={b.x} y={b.note ? b.y - 3 : b.y + 5} textAnchor="middle" fill="#f4f0fa" fontSize="16" className="font-display">
-              {b.title}
+              {tr(b.title)}
             </text>
             {b.note ? (
               <text x={b.x} y={b.y + 14} textAnchor="middle" fill="#a79fbd" fontSize="11.5" className="font-body">
-                {b.note}
+                {tr(b.note)}
               </text>
             ) : null}
           </g>

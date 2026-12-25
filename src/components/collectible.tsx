@@ -1,9 +1,8 @@
 "use client";
 
 import { AnimatePresence, m } from "framer-motion";
-import { game } from "@/content";
 import { FragmentIcon } from "./fragment-icon";
-import { useGame, type CollectibleId } from "./providers";
+import { useGame, useLang, type CollectibleId } from "./providers";
 
 /**
  * Hidden glyph fragment. Faint until hovered or focused. Selecting it collects it.
@@ -16,6 +15,7 @@ export function Collectible({
   id: CollectibleId;
   className?: string;
 }) {
+  const { game } = useLang().t;
   const { found, collect } = useGame();
   const isFound = found.includes(id);
 

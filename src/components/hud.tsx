@@ -2,12 +2,13 @@
 
 import { AnimatePresence, m } from "framer-motion";
 import { useEffect, useRef } from "react";
-import { game, links } from "@/content";
+import { links } from "@/content";
 import { FragmentIcon } from "./fragment-icon";
-import { useGame } from "./providers";
+import { useGame, useLang } from "./providers";
 
 /** Corner counter, toast and the reward easter egg dialog. */
 export function Hud() {
+  const { game } = useLang().t;
   const { found, total, unlocked, pulse, toast, openEgg } = useGame();
 
   return (
@@ -67,6 +68,8 @@ export function Hud() {
 }
 
 function EggDialog() {
+  const { t, tr } = useLang();
+  const { game } = t;
   const { eggOpen, closeEgg, reset } = useGame();
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastFocus = useRef<Element | null>(null);
@@ -128,7 +131,7 @@ function EggDialog() {
               className="btn-cut mb-3 inline-flex min-h-12 w-full items-center justify-center bg-lilac px-6 py-3 font-display text-lg uppercase tracking-wider text-ink hover:bg-bone"
             >
               {game.egg.cta}
-              <span className="sr-only"> (opens in a new tab)</span>
+              <span className="sr-only"> ({tr("opens in a new tab")})</span>
             </a>
             <div className="flex justify-center gap-6 font-body text-sm uppercase tracking-[0.18em]">
               <button

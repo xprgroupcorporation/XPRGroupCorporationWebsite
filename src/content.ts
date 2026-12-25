@@ -1,7 +1,9 @@
 /**
- * All copy and links live here. Edit this file, nothing else, to change text.
+ * All copy and links live here, in English. The Thai lines are in thai.ts:
+ * change a line here, then change it there too.
  * Keep every line at 12 words or fewer.
  */
+import { thai } from "./thai";
 
 /** Add-ons for MAS. Separate downloads, not part of the framework, none released yet. */
 /** Shown under every music product */
@@ -39,6 +41,8 @@ export const links = {
   /** The MAS Framework website (its own site). */
   masSite: "https://masframework.xprgroupcorporation.workers.dev/",
   snapCursorX: "https://github.com/xprgroupcorporation/SnapCursorX",
+  /** Payhip store: paid downloads. */
+  store: "https://payhip.com/XPRWorkshop",
   xcsl: "https://github.com/xprgroupcorporation/XCSL",
   musicLicense: "https://canva.link/kklsg1jpgoz7mzf",
 } as const;
@@ -63,6 +67,9 @@ export const nav = [
   { label: "Our story", href: "#story" },
   { label: "Join", href: "#join" },
 ] as const;
+
+/** Pages with their own address. Shown after the sections in the menu and the footer. */
+export const pages = [{ label: "Careers", href: "/careers" }] as const;
 
 /** The three words are the three phases of one formula. */
 export const phases = [
@@ -126,6 +133,7 @@ export const make = {
       name: "Alpha",
       symbol: "αD",
       full: "Alpha Digital",
+      live: true,
       status: "Active",
       headline: "Digital products",
       text: "Makes our digital products and services.",
@@ -137,6 +145,7 @@ export const make = {
       name: "Beta",
       symbol: "βM",
       full: "Beta Management",
+      live: true,
       status: "Active",
       headline: "People and learning",
       text: "Looks after our team and teaches others through camps and courses.",
@@ -148,6 +157,7 @@ export const make = {
       name: "Delta",
       symbol: "Δ",
       full: "Delta",
+      live: false,
       status: "Sealed",
       headline: "",
       text: "",
@@ -159,6 +169,7 @@ export const make = {
       name: "Omega",
       symbol: "Ω",
       full: "Omega",
+      live: false,
       status: "Sealed",
       headline: "",
       text: "",
@@ -439,7 +450,7 @@ export const about = {
     name: "XPR Group Corporation™",
     text: "Think differently, give it everything, and build something better than before.",
   },
-  todayLabel: "Today · our mission, through two branches",
+  todayLabel: "Today · two branches",
   branches: [
     { id: "studio", segment: "αD", name: "XPR Studio™", text: "Makes games, tools, music and other digital products.", logo: "/assets/studio-mark.webp" },
     { id: "nest", segment: "βM", name: "Nest Camp", text: "Grows people through camps, courses and networks.", logo: "/assets/mark-gear.webp" },
@@ -490,6 +501,14 @@ export const join = {
     why: "Pick one. Switch any time.",
   } satisfies Brief,
   cardAlt: "XPR Group Corporation business card",
+  /** The business card is the door to the careers page. */
+  card: {
+    label: "Work with us",
+    title: "This card could be yours.",
+    text: "Have an idea, or want to make something together? Say hello.",
+    cta: "Open the card",
+    href: "/careers",
+  },
   groups: [
     {
       title: "Join us",
@@ -511,11 +530,102 @@ export const join = {
       title: "Official",
       links: [
         { id: "github", label: "GitHub", href: links.github },
-        { id: "mas", label: "MAS Framework website", href: links.masSite },
+        { id: "store", label: "Payhip store", href: links.store },
+        { id: "mas", label: "MAS website", href: links.masSite },
         { id: "mail", label: "Contact us: xprgroupcorporation@gmail.com", href: links.email },
       ],
     },
   ],
+};
+
+/** A job that is open right now. */
+export type Opening = { title: string; text: string };
+
+/** The careers page (/careers). */
+export const careers = {
+  meta: {
+    title: "Careers | XPR Group Corporation™",
+    description: "See the kinds of work we do at XPR and tell us about yourself. We are not recruiting for specific roles yet.",
+  },
+  sections: [
+    { label: "Careers", href: "#careers" },
+    { label: "The work", href: "#work" },
+    { label: "Say hello", href: "#hello" },
+  ],
+  back: "Home",
+  /** Hiring? Add jobs here, like { title: "UI designer", text: "Menus for our Roblox games." }. The page changes by itself. */
+  openings: [] as Opening[],
+  hero: {
+    label: "Careers",
+    title: ["We kept", "a seat empty."],
+    closed: "No specific roles yet. All skills welcome.",
+    open: "Open roles",
+    text: "Find the work that fits you, then tell us about yourself.",
+    cta: "Message us",
+    more: "See the work",
+    seat: "You?",
+  },
+  work: {
+    label: "The work",
+    title: "Where would you fit?",
+    sub: "The kinds of work we want to meet people in. Pick yours and say hello.",
+    cta: "Message us about this",
+    /** Each `id` has its own symbol in careers-sigil.tsx. The dial is cut in two halves, so give both
+     *  segments the same number. */
+    groups: [
+      {
+        letter: "α",
+        name: "Alpha Digital",
+        title: "Make",
+        fields: [
+          { id: "code", name: "Code", text: "Roblox games, plugins and tools." },
+          { id: "art", name: "3D and VFX", text: "Models, maps, effects and animation." },
+          { id: "design", name: "Design", text: "Game UI, websites and visuals." },
+          { id: "sound", name: "Music", text: "Human-made tracks and sound." },
+          { id: "content", name: "Content", text: "Videos, clips and posts." },
+          { id: "test", name: "Testing", text: "Break things, then tell us how." },
+        ],
+      },
+      {
+        letter: "β",
+        name: "Beta Management",
+        title: "Grow",
+        fields: [
+          { id: "marketing", name: "Marketing", text: "Help the right people find our work." },
+          { id: "sales", name: "Sales", text: "Talk to customers and sell directly." },
+          { id: "people", name: "Community", text: "Look after our players and members." },
+          { id: "teach", name: "Teaching", text: "Teach camps and write lessons." },
+          { id: "hr", name: "HR and management", text: "Look after the team and its work." },
+          { id: "other", name: "Something else", text: "Not on the list? Tell us what you do." },
+        ],
+      },
+    ],
+  },
+  hello: {
+    label: "Say hello",
+    title: "Tell us three things.",
+    sub: "No form and no CV needed. A short message is enough.",
+    steps: [
+      { name: "Who you are", text: "Your name or username, and what you like making." },
+      { name: "One thing you made", text: "A link, a screenshot or a video. Unfinished is fine." },
+      { name: "Your time", text: "Roughly how many hours a week you have." },
+    ],
+    contactTitle: "Send it here",
+    email: "Write an email",
+    copy: "Copy email address",
+    copied: "Copied",
+    knowTitle: "Good to know",
+    know: [
+      "We are an early startup, not yet a registered company.",
+      "We can't promise a place, but we would like to know you.",
+      "Agree on pay and terms with us before starting any work.",
+      "Under 18? Talk to a parent or guardian first.",
+    ],
+  },
+  mail: {
+    subject: "Working with XPR",
+    body: "Hi XPR,\n\nWho I am:\n\nOne thing I made (link):\n\nHours a week I have:\n",
+  },
 };
 
 export const game = {
@@ -534,3 +644,21 @@ export const game = {
     reset: "Reset hunt",
   },
 };
+
+export type Lang = "en" | "th";
+
+/** One line in the chosen language. Without a Thai line it stays in English. */
+export const say = (lang: Lang, line: string) => (lang === "th" ? (thai[line] ?? line) : line);
+
+/** The same content with every line that has a Thai version swapped in. Links, ids and numbers stay. */
+function toThai<T>(value: T): T {
+  if (typeof value === "string") return say("th", value) as T;
+  if (Array.isArray(value)) return value.map(toThai) as T;
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, toThai(v)])) as T;
+  return value;
+}
+
+const en = { humanMade, masAddons, site, nav, pages, intro, levels, hero, make, albums, tools, campEvent, about, story, join, careers, game };
+
+/** Components read this through useLang() in providers.tsx. */
+export const copy = { en, th: toThai(en) };

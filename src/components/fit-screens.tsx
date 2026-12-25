@@ -15,7 +15,7 @@ export function FitScreens() {
     const slides = Array.from(document.querySelectorAll<HTMLElement>("main > section.screen"));
     let raf = 0;
     const due = new Set<HTMLElement>();
-    // The smallest each slide has needed at this window size. It stays there, so the heading does not
+    // The smallest each slide has needed at this window size and in this language. It stays there, so the heading does not
     // grow and shrink as the products rotate.
     const least = new Map<HTMLElement, number>();
     let size = "";
@@ -50,7 +50,7 @@ export function FitScreens() {
           raf = 0;
           // A pinch-zoom also shrinks the window height; the page is left as it is then.
           if ((window.visualViewport?.scale ?? 1) > 1.05) return;
-          const now = `${window.innerWidth}x${window.innerHeight}`;
+          const now = `${window.innerWidth}x${window.innerHeight} ${document.documentElement.lang}`;
           if (now !== size) {
             size = now;
             least.clear();

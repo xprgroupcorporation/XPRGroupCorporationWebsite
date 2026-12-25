@@ -2,12 +2,12 @@
 
 import { m, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { albums, campEvent, humanMade, masAddons, tools, type Tool } from "@/content";
+import { albums, type tools, type Tool } from "@/content";
 import { Collectible } from "./collectible";
 import { LineSigil } from "./line-sigil";
 import { PreviewBar } from "./preview-bar";
 import { ProductDetails } from "./product-details";
-import { useCaps } from "./providers";
+import { useCaps, useLang } from "./providers";
 import { Button, SectionHead } from "./ui";
 
 type Item = (typeof tools.items)[number];
@@ -30,6 +30,8 @@ const HOLD = 6; // seconds each product stays before the next one
 
 /** Details, the product on its plates, and a turning wheel of product cards. */
 export function ToolsSection() {
+  const { t, tr } = useLang();
+  const { campEvent, humanMade, masAddons, tools } = t;
   const { reduced } = useCaps();
   const [filter, setFilter] = useState<string>("all");
   const [pick, setPick] = useState(0);
@@ -73,7 +75,7 @@ export function ToolsSection() {
         onFocusCapture={() => setHeld(true)}
         onBlurCapture={() => setHeld(false)}
       >
-        <div role="group" aria-label="Filter products" className="flex flex-wrap gap-x-6 border-b border-line">
+        <div role="group" aria-label={tr("Filter products")} className="flex flex-wrap gap-x-6 border-b border-line">
           {tools.filters.map((f) => {
             const on = f.id === filter;
             const count = tools.items.filter((t) => inFilter(f.id, t.category)).length;
@@ -168,7 +170,7 @@ export function ToolsSection() {
                   <span aria-hidden="true" className="text-lg text-gold-hi">✦</span>
                   <span>
                     <span className="block text-[10px] uppercase tracking-[0.25em] text-gold">{masAddons.label}</span>
-                    <span className="block text-sm text-bone">{masAddons.items.length} add-ons, separate downloads</span>
+                    <span className="block text-sm text-bone">{tr("{n} add-ons, separate downloads").replace("{n}", String(masAddons.items.length))}</span>
                   </span>
                   <span aria-hidden="true" className="text-lilac transition-transform group-hover:translate-x-1">›</span>
                 </button>
@@ -241,6 +243,7 @@ function Revolver({
   auto: boolean;
   onPick: (i: number) => void;
 }) {
+  const { t: text, tr } = useLang();
   const { reduced } = useCaps();
   const n = items.length;
   const box = useRef<HTMLDivElement>(null);
@@ -290,7 +293,8 @@ function Revolver({
     <div
       ref={box}
       role="group"
-      aria-label="Product cards"
+      data-wheel
+      aria-label={tr("Product cards")}
       className={`relative select-none overflow-hidden ${side ? "h-full touch-pan-x" : "h-48 touch-pan-y"}`}
       onPointerDown={(e) => {
         drag.current = along(e);
@@ -379,14 +383,14 @@ function Revolver({
                 <span aria-hidden="true" className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden bg-ink">
                   {picture ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={picture.src} alt={picture.alt} width={400} height={400} draggable={false} className={`h-full w-full ${picture.fit ? "object-contain py-1" : "object-cover"}`} />
+                    <img src={picture.src} alt={tr(picture.alt)} width={400} height={400} draggable={false} className={`h-full w-full ${picture.fit ? "object-contain py-1" : "object-cover"}`} />
                   ) : (
                     <span className="font-display text-6xl text-gold-hi">?</span>
                   )}
                 </span>
                 <span className={`block truncate pt-1.5 font-display text-lg leading-tight ${on ? "text-gold-hi" : "text-bone"}`}>{t.name}</span>
                 <span className="block truncate font-body text-[11px] uppercase tracking-[0.2em] text-mute">{t.status}</span>
-                {t.id === "camp" && campEvent.live ? <Alert /> : null}
+                {t.id === "camp" && text.campEvent.live ? <Alert /> : null}
               </button>
             </m.li>
           );
@@ -449,6 +453,7 @@ const WIDEST = 1.6; // a wide picture may reach the corners of the plate under i
  * (like an A4 page) grow upward, wide ones spread sideways.
  */
 function Picture({ picture, onOpen, name }: { picture?: { src: string; alt: string }; onOpen?: () => void; name: string }) {
+  const { tr } = useLang();
   const [ratio, setRatio] = useState(1);
   const width = Math.min(Math.max(ratio, 1), WIDEST) * 100;
   return (
@@ -468,12 +473,12 @@ function Picture({ picture, onOpen, name }: { picture?: { src: string; alt: stri
             aria-hidden="true"
             className="look-tag pointer-events-none absolute left-1/2 top-full z-10 whitespace-nowrap border border-gold-hi bg-ink px-3 py-1 font-body text-xs font-semibold uppercase tracking-[0.25em] text-gold-hi group-hover:bg-gold-hi group-hover:text-ink"
           >
-            Click me
+            {tr("Click me")}
           </span>
           <button
             type="button"
             onClick={onOpen}
-            aria-label={`More pictures and info about ${name}`}
+            aria-label={`${tr("More pictures and info about")} ${name}`}
             className="absolute -inset-1 z-20 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-lilac"
           />
         </>
@@ -482,7 +487,7 @@ function Picture({ picture, onOpen, name }: { picture?: { src: string; alt: stri
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={picture.src}
-          alt={picture.alt}
+          alt={tr(picture.alt)}
           // A cached picture can finish before React listens, so check on mount too.
           ref={(img) => {
             if (img?.complete && img.naturalWidth) setRatio(img.naturalWidth / img.naturalHeight);
@@ -513,20 +518,21 @@ function Plate({ z, delay, children }: { z: number; delay: number; children: Rea
 
 /** "!" marker while a camp event is running. */
 function Alert() {
+  const { tr } = useLang();
   return (
     <span className="absolute right-0 top-1 flex h-5 w-5 items-center justify-center">
       <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-gold-hi opacity-60" />
       <span aria-hidden="true" className="relative flex h-5 w-5 items-center justify-center rounded-full bg-gold-hi font-body text-xs font-bold text-ink">
         !
       </span>
-      <span className="sr-only">Event running now</span>
+      <span className="sr-only">{tr("Event running now")}</span>
     </span>
   );
 }
 
 /** Where the current event is, step by step. */
 function EventBar() {
-  const { stages, stage, title } = campEvent;
+  const { stages, stage, title } = useLang().t.campEvent;
   return (
     <div className="mt-3 max-w-md">
       <p className="text-sm text-bone">{title}</p>

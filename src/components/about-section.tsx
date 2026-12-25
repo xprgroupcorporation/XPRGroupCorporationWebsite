@@ -1,7 +1,8 @@
 "use client";
 
 import { m } from "framer-motion";
-import { about, links } from "@/content";
+import { links } from "@/content";
+import { useLang } from "./providers";
 import { SectionHead } from "./ui";
 
 const seen = { amount: 0.3 } as const;
@@ -15,6 +16,7 @@ const rise = (delay: number) => ({
 
 /** The formal page: the goal, the branches working toward it, and a short profile. */
 export function AboutSection() {
+  const { about, site } = useLang().t;
   return (
     <section id="about" aria-labelledby="about-title" className="screen">
       <SectionHead id="about-title" label={about.label} title={about.title} sub={about.sub} />
@@ -27,27 +29,23 @@ export function AboutSection() {
               <Seal turn={0} />
               <p className="relative font-body text-[11px] uppercase tracking-[0.3em] text-gold">{about.goal.label}</p>
               <h3 className="relative mt-1 font-display text-2xl font-medium text-gold-hi lg:text-3xl">{about.goal.name}</h3>
-              <p className="relative mt-1 text-bone/85">{about.goal.text}</p>
+              <p className="relative mt-1.5 text-lg font-medium text-bone lg:text-xl">{about.goal.text}</p>
             </m.div>
 
-            <m.svg
-              {...rise(0.2)}
-              aria-hidden="true"
-              viewBox="0 0 100 40"
-              preserveAspectRatio="none"
-              fill="none"
-              className="hidden h-12 w-full sm:block"
-            >
-              {/* Light travels upward, from each branch to the goal */}
-              {["M25 40V20H50V0", "M75 40V20H50V0"].map((d) => (
-                <g key={d}>
-                  <path d={d} stroke="#d4af5a" strokeOpacity="0.5" vectorEffect="non-scaling-stroke" />
-                  <path d={d} className="line-march" stroke="#a85cff" strokeWidth="3" strokeDasharray="2 12" vectorEffect="non-scaling-stroke" />
-                </g>
-              ))}
-            </m.svg>
+            {/* The lines run all the way from the goal to the two cards; the label sits between them */}
+            <m.div {...rise(0.2)} className="relative flex justify-center py-3 sm:h-20 sm:items-end sm:py-0 sm:pb-2.5">
+              <svg aria-hidden="true" viewBox="0 0 100 80" preserveAspectRatio="none" fill="none" className="absolute inset-0 hidden h-full w-full sm:block">
+                {/* Light travels upward, from each branch to the goal */}
+                {["M25 80V28H50V0", "M75 80V28H50V0"].map((d) => (
+                  <g key={d}>
+                    <path d={d} stroke="#d4af5a" strokeOpacity="0.5" vectorEffect="non-scaling-stroke" />
+                    <path d={d} className="line-march" stroke="#a85cff" strokeWidth="3" strokeDasharray="2 12" vectorEffect="non-scaling-stroke" />
+                  </g>
+                ))}
+              </svg>
+              <p className="relative bg-ink/85 px-3 py-0.5 text-center font-body text-[11px] uppercase tracking-[0.2em] text-lilac">{about.todayLabel}</p>
+            </m.div>
 
-            <p className="mb-2 mt-3 text-center font-body text-[11px] uppercase tracking-[0.3em] text-mute sm:mt-0">{about.todayLabel}</p>
             <ul className="grid gap-4 sm:grid-cols-2">
               {about.branches.map((b, i) => (
                 <m.li key={b.id} {...rise(0.3 + i * 0.12)} className="flex items-center gap-4 border border-line bg-panel/90 p-4 transition-colors hover:border-gold/70">
@@ -74,7 +72,7 @@ export function AboutSection() {
             <div className="border border-gold/25">
               <div className="flex items-center gap-3 border-b border-gold/60 bg-gradient-to-r from-violet/25 to-transparent px-5 py-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/assets/xpr-logo.webp" alt="XPR Group Corporation logo" width={40} height={40} className="h-10 w-10 object-contain" />
+                <img src="/assets/xpr-logo.webp" alt={site.logoAlt} width={40} height={40} className="h-10 w-10 object-contain" />
                 <h3 className="font-display text-lg text-gold-hi">{about.profileTitle}</h3>
               </div>
               <dl>
@@ -89,7 +87,7 @@ export function AboutSection() {
                   >
                     <dt className="pt-0.5 font-body text-[11px] uppercase tracking-[0.2em] text-mute">{row.label}</dt>
                     <dd className="min-w-0 text-sm text-bone [overflow-wrap:anywhere]">
-                      {row.label === "Contact" ? (
+                      {links.email.endsWith(row.value) ? (
                         <a href={links.email} className="text-lilac underline-offset-4 hover:underline">
                           {row.value}
                         </a>

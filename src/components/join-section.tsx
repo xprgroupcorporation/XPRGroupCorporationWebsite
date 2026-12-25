@@ -2,7 +2,7 @@
 
 import { m } from "framer-motion";
 import type { ReactNode, SVGProps } from "react";
-import { join } from "@/content";
+import { CardDoor } from "./card-door";
 import { Footer } from "./footer";
 import {
   ChatIcon,
@@ -12,6 +12,7 @@ import {
   MedalIcon,
   YouTubeIcon,
 } from "./icons";
+import { useLang } from "./providers";
 import { card, SectionHead } from "./ui";
 
 const MailIcon = (p: SVGProps<SVGSVGElement>) => (
@@ -27,6 +28,13 @@ const TikTokIcon = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+const StoreIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true" {...p}>
+    <path d="M5 8h14l1 12H4Z" />
+    <path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5" strokeLinecap="round" />
+  </svg>
+);
+
 // Each service keeps its own accent, so people spot theirs fast.
 const style: Record<string, { icon: (p: SVGProps<SVGSVGElement>) => ReactNode; color: string }> = {
   discord: { icon: ChatIcon, color: "#9aa5ff" },
@@ -37,35 +45,25 @@ const style: Record<string, { icon: (p: SVGProps<SVGSVGElement>) => ReactNode; c
   instagram: { icon: InstagramIcon, color: "#f09be0" },
   medal: { icon: MedalIcon, color: "#ffe45c" },
   mail: { icon: MailIcon, color: "#9dee90" },
+  store: { icon: StoreIcon, color: "#f0d58a" },
   tiktok: { icon: TikTokIcon, color: "#5ef0e8" },
 };
 
 const external = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
-/** Business card on the left, links grouped on the right. */
+/** Business card (the door to the careers page) on the left, links grouped on the right. */
 export function JoinSection() {
+  const { join } = useLang().t;
   return (
     <section id="join" aria-labelledby="join-title" className="screen">
-      <SectionHead id="join-title" label={join.label} title={join.title} sub={join.sub} />
+      <SectionHead id="join-title" label={join.label} title={join.title} />
 
       <div className="screen-body">
         <div className="grid items-center gap-8 lg:grid-cols-[1.1fr_1fr]">
-          {/* The merged sigil comes to rest behind this card */}
-          <div id="join-card">
-            <m.div
-              initial={{ opacity: 0, rotateY: -25, x: -40 }}
-              whileInView={{ opacity: 1, rotateY: 0, x: 0 }}
-              viewport={{ amount: 0.4 }}
-              whileHover={{ scale: 1.02, rotate: -0.6 }}
-              transition={{ duration: 0.6 }}
-              className="mx-auto w-full max-w-xl border border-gold/40 shadow-[0_24px_70px_-24px_rgba(168,92,255,0.6)]"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/brand-ring.webp" alt={join.cardAlt} width={1050} height={600} loading="lazy" className="h-auto w-full" />
-            </m.div>
-          </div>
+          <CardDoor />
 
           <div className="flex flex-col gap-4">
+            <p className="font-display text-xl text-bone lg:text-2xl">{join.sub}</p>
             {join.groups.map((g, gi) => (
               <m.div
                 key={g.title}
@@ -87,7 +85,7 @@ export function JoinSection() {
                         <a
                           href={l.href}
                           {...external(l.href)}
-                          className={`flex items-center gap-3 px-4 py-3 font-body text-sm tracking-wider transition-colors ${
+                          className={`flex h-full items-center gap-3 px-4 py-3 font-body text-sm tracking-wider transition-colors ${
                             main ? "bg-gold font-semibold text-ink hover:bg-gold-hi" : `${card} text-bone hover:text-gold-hi`
                           }`}
                         >

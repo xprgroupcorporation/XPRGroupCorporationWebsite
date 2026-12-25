@@ -2,9 +2,10 @@
 
 import { m } from "framer-motion";
 import { useState } from "react";
-import { make, site } from "@/content";
+import type { make } from "@/content";
 import { GlowLogo } from "./logo";
 import { MapHud } from "./map-hud";
+import { useLang } from "./providers";
 import { SectionHead } from "./ui";
 
 /** Node map. Greek letters on hex frames, locked around a glowing XPR core. */
@@ -19,6 +20,7 @@ const POS: Record<string, { x: number; y: number }> = {
 const hex = "polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%)";
 
 export function MakeSection() {
+  const { make } = useLang().t;
   const [active, setActive] = useState("alpha");
   const node = make.nodes.find((n) => n.id === active) ?? make.nodes[0];
 
@@ -117,13 +119,15 @@ export function MakeSection() {
 
 /** Readout for the selected segment, with the road from today to the goal. */
 function SegmentPanel({ node, onPick }: { node: (typeof make.nodes)[number]; onPick: (id: string) => void }) {
-  const live = node.status === "Active";
+  const { t, tr } = useLang();
+  const { make } = t;
+  const { live } = node;
   return (
     <div
       id="make-panel"
       role="region"
       aria-live="polite"
-      aria-label={`${node.full} details`}
+      aria-label={`${node.full}: ${tr("details")}`}
       className="relative z-10 mt-4 flex flex-col overflow-hidden border border-line bg-panel/90 md:mt-0 md:self-center"
     >
       {/* Corner brackets */}
@@ -142,7 +146,7 @@ function SegmentPanel({ node, onPick }: { node: (typeof make.nodes)[number]; onP
           </span>
         </p>
         <h3 className="mt-3 font-display text-2xl font-medium uppercase leading-tight text-bone lg:text-3xl">{node.full}</h3>
-        <p className="mt-1 font-body text-xs uppercase tracking-[0.25em] text-violet">{live ? node.headline : "Sealed"}</p>
+        <p className="mt-1 font-body text-xs uppercase tracking-[0.25em] text-violet">{live ? node.headline : node.status}</p>
         <p className="mt-3 text-bone/80">{live ? node.text : make.comingSoon}</p>
         {live ? null : (
           <div aria-hidden="true" className="mt-4 grid grid-cols-2 gap-2">
@@ -170,7 +174,7 @@ function SegmentPanel({ node, onPick }: { node: (typeof make.nodes)[number]; onP
         </ul>
       </m.div>
 
-      <ol aria-label="Segment roadmap" className="grid grid-cols-4 border-t border-line">
+      <ol aria-label={tr("Segment roadmap")} className="grid grid-cols-4 border-t border-line">
         {make.nodes.map((n) => {
           const on = n.id === node.id;
           return (
@@ -178,13 +182,13 @@ function SegmentPanel({ node, onPick }: { node: (typeof make.nodes)[number]; onP
               <button
                 type="button"
                 onClick={() => onPick(n.id)}
-                aria-label={`Show ${n.full}`}
+                aria-label={`${tr("Show")} ${n.full}`}
                 className={`w-full border-t-2 py-2 font-body text-xs tracking-[0.15em] transition-colors ${
                   on ? "border-gold bg-gold/10 text-gold-hi" : "border-transparent text-mute hover:text-bone"
                 }`}
               >
                 {n.symbol}
-                <span className="block text-[9px] uppercase text-mute">{n.status === "Active" ? "Now" : "Sealed"}</span>
+                <span className="block text-[9px] uppercase text-mute">{n.live ? tr("Now") : n.status}</span>
               </button>
             </li>
           );
@@ -196,6 +200,7 @@ function SegmentPanel({ node, onPick }: { node: (typeof make.nodes)[number]; onP
 
 /** The XPR logo seated in its own sigil, with a slow glow. */
 export function Core() {
+  const { site } = useLang().t;
   return (
     <div className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[38%] -translate-x-1/2 -translate-y-1/2">
       <div

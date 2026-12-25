@@ -1,8 +1,9 @@
 import { m } from "framer-motion";
-import { masAddons } from "@/content";
+import { useLang } from "./providers";
 
 /** The optional add-ons for MAS, shown in place of a screenshot. */
 export function MasAddons() {
+  const { masAddons } = useLang().t;
   return (
     <div className="flex min-h-full flex-col justify-center gap-4 px-10 py-3 lg:px-12">
       <div className="text-center">

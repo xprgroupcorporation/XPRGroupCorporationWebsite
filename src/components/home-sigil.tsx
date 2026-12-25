@@ -326,7 +326,7 @@ export function HomeOrbits({ rings }: { rings: MotionValue<number> }) {
     <>
       {/* The two orbits, with writing */}
       <m.div ref={root} style={{ opacity: rings, display: shown }} className={`${sheet} home-sheet home-orbits`}>
-        <svg viewBox="-675 -675 1350 1350" className={svg} fill="none" aria-hidden="true">
+        <svg lang="en" viewBox="-675 -675 1350 1350" className={svg} fill="none" aria-hidden="true">
           <g transform={`translate(${RING_SHIFT[0]} ${RING_SHIFT[1]})`}>
             {ORBITS.map((o, i) => (
               <Rings key={i} o={o} n={i} move={move} />

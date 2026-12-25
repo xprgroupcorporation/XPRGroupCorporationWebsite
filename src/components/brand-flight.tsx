@@ -141,7 +141,7 @@ export function BrandFlight() {
   }, [reduced]);
 
   return (
-    <div ref={layer} aria-hidden="true" className="pointer-events-none invisible fixed inset-0 z-50 overflow-hidden text-bone">
+    <div ref={layer} aria-hidden="true" className="pointer-events-none invisible fixed inset-0 z-50 overflow-hidden text-bone" lang="en">
       <div ref={logo} className="absolute left-0 top-0 aspect-[720/541] origin-top-left">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/assets/xpr-logo.webp" alt="" className="h-full w-full" />

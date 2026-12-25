@@ -12,10 +12,16 @@
 - AOT: New Hope V3: a fan-made Attack on Titan Roblox game, in alpha.
 - Shattered Memories: a point-and-click horror game, demo available.
 
+## Store
+- XPR Workshop on Payhip: https://payhip.com/XPRWorkshop
+
+## Careers
+- Not recruiting for specific roles yet. People who want to work with XPR can still message by email: https://xpr.xprgroupcorporation.workers.dev/careers
+
 ## Contact
 - Email: xprgroupcorporation@gmail.com
 - GitHub: https://github.com/xprgroupcorporation
-- Discord, YouTube, TikTok, Instagram: linked from the homepage.
+- Discord (XPR Studio game community), YouTube, TikTok, Instagram: linked from the homepage.
 
 ## Notes
-This file states facts only. The site is a single page at https://xpr.xprgroupcorporation.workers.dev/
+This file states facts only. The main page is https://xpr.xprgroupcorporation.workers.dev/ and careers has its own page.

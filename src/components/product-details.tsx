@@ -7,6 +7,7 @@ import { MasAddons } from "./mas-addons";
 import { MasFlow } from "./mas-flow";
 import { createPortal } from "react-dom";
 import type { Tool } from "@/content";
+import { useLang } from "./providers";
 import { Button } from "./ui";
 
 /**
@@ -14,6 +15,7 @@ import { Button } from "./ui";
  * It has role="dialog", so the slide paging (deck.tsx) pauses while it is open.
  */
 export function ProductDetails({ item, start = 0, onClose }: { item: Tool; start?: number; onClose: () => void }) {
+  const { tr } = useLang();
   const { about, points, note, gallery } = item.details!;
   const [at, setAt] = useState(start);
   const panel = useRef<HTMLDivElement>(null);
@@ -99,10 +101,10 @@ export function ProductDetails({ item, start = 0, onClose }: { item: Tool; start
             )}
             {gallery.length > 1 ? (
               <>
-                <button type="button" onClick={() => step(-1)} aria-label="Previous picture" className={`${arrow} left-0`}>
+                <button type="button" onClick={() => step(-1)} aria-label={tr("Previous picture")} className={`${arrow} left-0`}>
                   ‹
                 </button>
-                <button type="button" onClick={() => step(1)} aria-label="Next picture" className={`${arrow} right-0`}>
+                <button type="button" onClick={() => step(1)} aria-label={tr("Next picture")} className={`${arrow} right-0`}>
                   ›
                 </button>
               </>
@@ -122,7 +124,7 @@ export function ProductDetails({ item, start = 0, onClose }: { item: Tool; start
                   className={`block h-14 w-20 border transition-opacity ${i === at ? "border-gold-hi" : "border-line opacity-50 hover:opacity-100"}`}
                 >
                   {g.diagram ? (
-                    <span className="flex h-full w-full items-center justify-center bg-panel font-body text-[10px] uppercase tracking-[0.2em] text-gold">{g.diagram === "mas-addons" ? "Add-ons" : "Flow"}</span>
+                    <span className="flex h-full w-full items-center justify-center bg-panel font-body text-[10px] uppercase tracking-[0.2em] text-gold">{tr(g.diagram === "mas-addons" ? "Add-ons" : "Flow")}</span>
                   ) : (
                     <img src={g.src} alt="" loading="lazy" className="h-full w-full object-cover" />
                   )}
@@ -133,7 +135,7 @@ export function ProductDetails({ item, start = 0, onClose }: { item: Tool; start
         </div>
         ) : (
           <div className="flex min-h-48 items-center justify-center bg-ink p-6 text-center font-body text-xs uppercase tracking-[0.3em] text-mute">
-            Screenshots coming soon
+            {tr("Screenshots coming soon")}
           </div>
         )}
 
@@ -167,7 +169,7 @@ export function ProductDetails({ item, start = 0, onClose }: { item: Tool; start
         ref={shut}
         type="button"
         onClick={onClose}
-        aria-label="Close"
+        aria-label={tr("Close")}
         className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center border border-gold/60 bg-ink text-xl text-gold-hi transition-colors hover:bg-gold hover:text-ink"
       >
         ×

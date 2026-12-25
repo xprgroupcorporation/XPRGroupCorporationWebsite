@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "./providers";
 
 // A fixed wave shape, the same on server and browser.
 const BARS = Array.from({ length: 48 }, (_, i) => 22 + Math.round(Math.abs(Math.sin(i * 0.7) * 48 + Math.sin(i * 2.3) * 30)));
@@ -22,6 +23,7 @@ export function PreviewBar({
   active: boolean; // false once the slide is off screen
   onPlaying: (on: boolean) => void;
 }) {
+  const { tr } = useLang();
   const audio = useRef<HTMLAudioElement>(null);
   const [on, setOn] = useState(false);
   const [time, setTime] = useState(0);
@@ -46,7 +48,7 @@ export function PreviewBar({
       <button
         type="button"
         disabled={!src}
-        aria-label={on ? `Pause ${track}` : `Play ${track}`}
+        aria-label={`${tr(on ? "Pause" : "Play")} ${track}`}
         onClick={() => (on ? audio.current?.pause() : audio.current?.play())}
         className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold-hi text-gold-hi transition-colors enabled:hover:bg-gold enabled:hover:text-ink disabled:opacity-50"
       >
@@ -74,7 +76,7 @@ export function PreviewBar({
           ))}
         </div>
         <p className="mt-0.5 font-body text-[10px] uppercase tracking-[0.2em] text-mute">
-          {src ? `${clock(time)} / ${clock(length)}` : "Preview coming soon"}
+          {src ? `${clock(time)} / ${clock(length)}` : tr("Preview coming soon")}
         </p>
       </div>
       {src ? (

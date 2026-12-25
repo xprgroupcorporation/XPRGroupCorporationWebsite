@@ -8,8 +8,8 @@ import {
   useTransform,
 } from "framer-motion";
 import { useState } from "react";
-import { game, levels } from "@/content";
 import { arcPath, pt } from "@/lib/glyph";
+import { useLang } from "./providers";
 
 const START = -135;
 const END = 135;
@@ -27,6 +27,8 @@ const TICKS = Array.from({ length: 28 }, (_, i) => {
  * Lv.1 Exotic, Lv.2 Passionate, Lv.3 Revolutionize.
  */
 export function Gauge() {
+  const { t, tr } = useLang();
+  const { game, levels } = t;
   const { scrollYProgress } = useScroll();
   const fill = useSpring(scrollYProgress, { stiffness: 140, damping: 32, mass: 0.3 });
   const [level, setLevel] = useState(1);
@@ -47,7 +49,7 @@ export function Gauge() {
     <div className="asm asm-up pointer-events-none fixed bottom-2 left-3 z-[60] hidden flex-col sm:flex items-center gap-1 sm:left-4">
       <div
         role="progressbar"
-        aria-label={`${game.gaugeLabel}. Level ${current.id}, ${current.name}`}
+        aria-label={`${game.gaugeLabel}. ${tr("Level")} ${current.id}, ${current.name}`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}

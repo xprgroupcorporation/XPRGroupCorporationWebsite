@@ -3,6 +3,7 @@
 import { m } from "framer-motion";
 import type { ReactNode } from "react";
 import { Magnetic } from "./magnetic";
+import { useLang } from "./providers";
 
 /* ------------------------------------------------------------------ */
 /* Button: one clean rectangle. Outline by default, solid for primary  */
@@ -22,22 +23,26 @@ export function Button({
   children,
   variant = "ghost",
   className = "",
+  onClick,
 }: {
   href: string;
   children: ReactNode;
   variant?: Variant;
   className?: string;
+  onClick?: () => void;
 }) {
+  const { tr } = useLang();
   const external = /^https?:\/\//.test(href);
   return (
     <Magnetic className={className.includes("w-full") ? "w-full" : ""}>
       <a
         href={href}
+        onClick={onClick}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         className={`inline-flex min-h-12 items-center justify-center gap-3 px-7 py-3 font-body text-sm font-medium uppercase tracking-[0.3em] transition-colors duration-200 ${variants[variant]} ${className}`}
       >
         {children}
-        {external ? <span className="sr-only"> (opens in a new tab)</span> : null}
+        {external ? <span className="sr-only"> ({tr("opens in a new tab")})</span> : null}
       </a>
     </Magnetic>
   );
@@ -55,7 +60,7 @@ export function SectionHead({
 }: {
   label: string;
   title: string;
-  sub: string;
+  sub?: string;
   id: string;
 }) {
   return (
@@ -71,7 +76,7 @@ export function SectionHead({
       >
         {title}
       </m.h2>
-      <p className="mt-1.5 text-base text-mute">{sub}</p>
+      {sub ? <p className="mt-1.5 text-base text-mute">{sub}</p> : null}
     </header>
   );
 }

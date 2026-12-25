@@ -575,10 +575,10 @@ html[data-lock] .link-draw {
 }
 @keyframes story-light {
   from {
-    left: -20%;
+    transform: translateX(-20%);
   }
   to {
-    left: 110%;
+    transform: translateX(110%);
   }
 }
 
@@ -817,4 +817,80 @@ html.phone .stack {
 /* Once the two sigils leave Products, MergeSigil draws them instead */
 html[data-merge] #tools .line-sigil {
   opacity: 0;
+}
+
+/* Careers sigil: arrives when the page opens (careers-sigil.tsx) */
+.seat-in {
+  animation: intro-rings 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Thai. Wide letter spacing pulls vowels and tone marks away from their letters, and the smallest
+   labels are too small to read. English lettering marked lang="en" keeps its own spacing. */
+html[lang="th"] body *:not([lang="en"], [lang="en"] *) {
+  letter-spacing: normal !important;
+}
+html[lang="th"] :is(h1, h2, h3, h4) {
+  line-height: 1.35;
+}
+html[lang="th"] .text-\[8\.5px\] {
+  font-size: 11px;
+}
+html[lang="th"] .text-\[9px\],
+html[lang="th"] .text-\[10px\] {
+  font-size: 12px;
+}
+html[lang="th"] .text-\[11px\]:not([lang="en"]) {
+  font-size: 13px;
+}
+/* A Thai visitor waits a moment for the Thai text instead of seeing English flash by.
+   If the scripts fail, the page opens by itself. */
+.lang-wait body {
+  visibility: hidden;
+  animation: gate-open 0s linear 1.6s forwards;
+}
+html.phone .lang-switch {
+  min-height: 72px;
+  padding-inline: 20px;
+  font-size: 20px;
+}
+
+/* All capitals only suit English: in Thai lines, "Roblox" and "Discord" keep their normal look */
+html[lang="th"] body .uppercase:not([lang="en"], [lang="en"] *) {
+  text-transform: none;
+}
+
+/* The business card on Home melts into this glow, and the careers page opens out of it (card-door.tsx) */
+.card-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, #6d2fc0 0%, #2a1050 34%, #050407 78%);
+}
+.card-arrive {
+  display: none;
+}
+html.from-card .card-arrive {
+  display: block;
+  position: fixed;
+  z-index: 300;
+  pointer-events: none;
+  visibility: visible;
+  animation: card-arrive 0.9s cubic-bezier(0.3, 0, 0.2, 1) 0.1s both;
+}
+html.lang-wait .card-arrive {
+  animation-play-state: paused;
+}
+html.from-card .seat-in {
+  animation: card-seat 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+@keyframes card-arrive {
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+@keyframes card-seat {
+  from {
+    opacity: 0;
+    transform: scale(0.35) rotate(-60deg);
+  }
 }
